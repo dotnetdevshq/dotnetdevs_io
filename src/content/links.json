@@ -1,5 +1,171 @@
 [
  {
+  "title": "Aspire 17: a closer look at the tools you use every day",
+  "url": "https://aspire.dev/whats-new/aspire-17/",
+  "author": "Aspire Team",
+  "issue": 36,
+  "topics": [
+   "aspire",
+   "releases",
+   "tooling"
+  ],
+  "note": "Aspire 17 updates the dashboard, CLI and deployment tooling: redesigned resource views, a new Terminals page, and resource graphs you can export as Mermaid for documentation. Kubernetes deployment packages are now stable with Helm 4 support, while Go AppHosts and the tray companion remain in preview. Start with the dashboard changes and review the breaking changes before upgrading an AppHost."
+ },
+ {
+  "title": "Stage your NuGet packages before making them public",
+  "url": "https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/",
+  "author": "Jon Douglas and James Parsons",
+  "issue": 36,
+  "topics": [
+   "tooling",
+   "security"
+  ],
+  "note": "Staged publishing separates uploading a package to NuGet.org from releasing it, so you can inspect validation results and metadata and promote it when ready. Stage-only credentials let a pipeline upload without permission to publish. Staged packages cannot be restored, even by their owners, and promoting a group is not atomic, so testing still happens before promotion."
+ },
+ {
+  "title": "Get started with union types in C# 15",
+  "url": "https://antondevtips.com/blog/union-types-in-csharp-15-the-most-awaited-feature-in-6-years",
+  "author": "Anton Martyniuk",
+  "issue": 36,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Starts from a payment that can take several forms, each with its own data: union types make that fixed set explicit, and the compiler can warn when a switch expression misses a case. The walkthrough covers declarations, pattern matching, closed hierarchies, JSON serialization and ASP.NET Core. Follow one example through declaration, consumption and serialization before changing an existing domain model."
+ },
+ {
+  "title": "Do union types replace the Result pattern?",
+  "url": "https://milanjovanovic.tech/blog/csharp-union-types-vs-result-pattern",
+  "author": "Milan Jovanović",
+  "issue": 36,
+  "topics": [
+   "csharp",
+   "architecture"
+  ],
+  "note": "Uses a booking example to compare a Result built as a union of T and Error with giving each failure its own type. A single Error type keeps the familiar shape but leaves individual failure codes outside the compiler's exhaustiveness checks. CS8509 is normally a warning, so teams that want missing switch cases to fail the build need to configure that."
+ },
+ {
+  "title": "Find a slow request with Aspire telemetry and an AI agent",
+  "url": "https://www.meziantou.net/finding-slow-requests-with-aspire-and-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "aspire",
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "Builds an orders API with PostgreSQL and a load generator, then gives an agent access to Aspire's telemetry to investigate latency. The MCP response can omit the large trace the investigation needs, but the Aspire CLI exposes enough to find it and inspect its spans. Comparing a slow request with a fast one gives the agent evidence before it reaches for the source code."
+ },
+ {
+  "title": "What NDepend found while testing an AI code analysis tool",
+  "url": "https://blog.ndepend.com/45-real-bugs-found-in-open-source-net-code-while-testing-ndepend-ai/",
+  "author": "NDepend Team",
+  "issue": 36,
+  "topics": [
+   "tooling",
+   "testing",
+   "ai"
+  ],
+  "note": "NDepend reports finding 45 bugs across Jellyfin, Flow Launcher, Spectre.Console and eShopOnWeb while testing NDepend.AI, with linked reports and concrete failures such as retry logic that still throws after a retry succeeds. The testing discussion matters when agents write tests: a test can preserve incorrect behavior if it simply follows the implementation."
+ },
+ {
+  "title": "Run local models from a .NET application on Windows",
+  "url": "https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/",
+  "author": "Luis Quintanilla",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "Llama on Windows, from Hugging Face and the llama.cpp team, downloads and runs models locally; this connects a C# file-based app to its local OpenAI-compatible endpoint through IChatClient, with streaming responses and tool calls. Despite the name, it is not limited to Meta's Llama models; model choice depends on what it supports and what your machine can run."
+ },
+ {
+  "title": "Trace a memory leak back to the objects keeping it alive",
+  "url": "https://www.meziantou.net/finding-a-memory-leak-in-a-dotnet-dump-with-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "observability",
+   "ai"
+  ],
+  "note": "Large objects in a heap dump are a clue, not proof of a leak. The investigation follows retained objects back to their roots and connects them with memory counters and a later dump, leading to an unbounded static cache. The sequence is the lesson: establish growth, identify what remains alive, then explain why the garbage collector cannot reclaim it."
+ },
+ {
+  "title": "Build a chat feature with Microsoft.Extensions.AI",
+  "url": "https://blog.elmah.io/building-ai-features-in-net-with-microsoft-extensions-ai/",
+  "author": "Ali Hamza Ansari",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "A console chat application built around IChatClient, using Groq through an OpenAI-compatible connection, keeping conversation history and streaming responses. Pairs well with the local-model walkthrough from the same issue, since the application code works through the same interface wherever the model runs. A small starting point for the request-and-response flow."
+ },
+ {
+  "title": "Diagnose thread pool starvation when CPU usage looks fine",
+  "url": "https://www.meziantou.net/diagnosing-thread-pool-starvation-from-a-dotnet-dump-with-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "observability",
+   "ai"
+  ],
+  "note": "Combines runtime counters with a dump to show how blocked workers and queued work reveal thread pool starvation in an app that is unresponsive while the CPU has room left. The cause is synchronous waits on asynchronous operations; the fix follows the call chain toward asynchronous execution, because adding workers does not remove the blocking."
+ },
+ {
+  "title": "NetWasm 0.10 improves its C# compiler for WebAssembly",
+  "url": "https://www.infoq.com/news/2026/11/NetWasm-0-10-Faster/",
+  "author": "Edin Kapić",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "releases"
+  ],
+  "note": "InfoQ covers NetWasm 0.10 and the compiler work behind its reported gains, including exception handling, bounds checks, SIMD and division optimizations. The project reports beating Mono AOT in its benchmark set; those results depend on a particular runtime, hardware and workload, so treat them as a starting point for evaluation."
+ },
+ {
+  "title": "Give Claude Code access to current .NET documentation",
+  "url": "https://www.roundthecode.com/dotnet-tutorials/add-microsoft-learn-mcp-server-dotnet-claude-code",
+  "author": "David Grace",
+  "issue": 36,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Adds the Microsoft Learn MCP server to Claude Code and uses it with newer .NET APIs, with guidance in CLAUDE.md on when the agent should consult the docs. Without MCP the agent can still inspect the installed SDK; documentation is another route to an API's intended use. The instructions and the evidence the agent actually retrieves matter as much as connecting the server."
+ },
+ {
+  "title": "How AI changes the cost of building platform-specific UIs",
+  "url": "https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/",
+  "author": "David Ortinau",
+  "issue": 36,
+  "topics": [
+   "clients",
+   "ai"
+  ],
+  "note": "Uses BaristaNotes to ask whether AI-assisted native interfaces change the case for a shared UI framework, comparing a .NET MAUI app with platform-specific interfaces sharing C# code. The comparison looks beyond the first build to feature changes and verification: a faster first implementation is one input, but teams still have to keep several interfaces correct over time."
+ },
+ {
+  "title": "Copilot SDK 2.0 expands the options for hosting agents",
+  "url": "https://visualstudiomagazine.com/articles/2026/11/17/microsoft-releases-copilot-sdk-2-0-for-enterprise-ai-agents.aspx",
+  "author": "David Ramel",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "Copilot SDK 2.0 introduces a shared Rust runtime with .NET among its supported languages, and moves toward hosting agents inside applications with multiple sessions and separate identity, tool and storage configuration. The hosting choices (in-process, child process or remote runtime) are the practical part; session separation is not an operating-system sandbox for untrusted code."
+ },
+ {
+  "title": "Keep the exception-handling basics close at hand",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-exception-handling-try-catch/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 36,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A reference for try/catch, finally, exception filters and custom exceptions, including rethrowing while preserving the stack trace. The examples target .NET 10 and C# 14, so they apply before a move to the latest release. Worth reading alongside the Result-pattern discussion when reviewing how an application communicates failures."
+ },
+ {
   "title": "Announcing .NET 11",
   "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
   "author": ".NET Team",
