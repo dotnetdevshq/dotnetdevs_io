@@ -1,5 +1,170 @@
 [
  {
+  "title": "Java4Shell updates for Rider, ReSharper and the JetBrains Toolbox App",
+  "url": "https://blog.jetbrains.com/security/2026/11/java4shell-vulnerability/",
+  "author": "Yuriy Artamonov",
+  "issue": 37,
+  "topics": [
+   "security",
+   "tooling"
+  ],
+  "note": "Java4Shell (CVE-2026-114938) affects the OpenJDK runtime bundled with JetBrains tools on x86-64 machines that support AVX-512 VBMI. On the 2026.3 line the mitigation ships in Rider and ReSharper 2026.3.0.2, Gateway 2026.3.0.1 and Toolbox App 3.9.2. The IDE updates do not cover a separate JVM started by Gradle, Maven or a test runner, so check that JDK against its vendor's advisory too."
+ },
+ {
+  "title": "Extract a document and keep track of where each result came from",
+  "url": "https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/",
+  "author": "Luis Quintanilla",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "data"
+  ],
+  "note": "The DocumentExtractionClient preview gives .NET applications a common way to read text, tables and images while keeping references to their source. Running the same book through an in-process PDF parser and a vision provider shows what each can recover: a scanned copy has no text layer for the parser to read. A useful comparison before committing documents to an ingestion pipeline."
+ },
+ {
+  "title": "What to check when upgrading a .NET MAUI app to 11",
+  "url": "https://www.infoq.com/news/2026/11/dotnet-maui-11-coreclr-hotreload/",
+  "author": "Edin Kapić",
+  "issue": 37,
+  "topics": [
+   "clients",
+   "releases"
+  ],
+  "note": "CoreCLR is now the default runtime on Android, iOS and Mac Catalyst. Two changes belong in upgrade testing: Android's minimum API level rises from 21 to 24, and on iOS the Appearing event now fires before a page is pushed, so code that needs navigation to finish can use NavigatedTo. Incremental XAML Hot Reload arrives in preview."
+ },
+ {
+  "title": "Read a live call stack with .NET 11 Runtime Async",
+  "url": "https://blog.elmah.io/new-in-net-11-faster-asp-net-core-apis-with-runtime-async/",
+  "author": "Ali Hamza Ansari",
+  "issue": 37,
+  "topics": [
+   "performance",
+   "csharp"
+  ],
+  "note": "Compares the live call stacks of two small console projects: with Runtime Async enabled, the compiler-generated builder frames disappear and application methods are easier to follow. The .NET 11 runtime libraries already use it, while opting your own code in is still a preview. Throughput gains for an ASP.NET Core endpoint are something to measure on your own workload."
+ },
+ {
+  "title": "Four .NET 11 experiments to take back to your team",
+  "url": "https://dev.to/playfulprogramming/the-net-11-changes-id-try-first-after-net-conf-2026-2a7l",
+  "author": "Emanuele Bartolesi",
+  "issue": 37,
+  "topics": [
+   "releases",
+   "performance"
+  ],
+  "note": "Turns .NET Conf demos into questions you can test on a familiar project, such as how many bytes a warmed-up async cache hit allocates and how long a rebuild takes after a one-line edit. Other examples cover C# 15 unions and Blazor validation. The single-file rebuild is the easiest place to start, since it needs very little work to establish a baseline."
+ },
+ {
+  "title": "What F# discriminated unions can express that C# unions make awkward",
+  "url": "https://www.planetgeek.ch/2026/11/26/unions-vs-discriminated-unions-in-net/",
+  "author": "Urs Enzler",
+  "issue": 37,
+  "topics": [
+   "csharp",
+   "architecture"
+  ],
+  "note": "When two outcomes both carry a string, an F# discriminated union names each case, while a C# type union matches on the type, so each string needs its own wrapper type to keep the two meanings apart. Also covers cases with no payload and nested data. A good prompt for reviewing a switch in an existing domain model."
+ },
+ {
+  "title": "Give an order-status hierarchy a known set of cases",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-closed-hierarchies-the-members-only-club-for-your-classes-58dc",
+  "author": "Giorgi Kobaidze",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Starts from an OrderStatus switch and the fallback arm you need when another assembly could add a subclass. The C# 15 closed modifier restricts direct subclasses to the defining assembly, so the compiler can check whether a switch covers them. For library authors: the restriction applies one level at a time, so a consumer can still derive from an unsealed subclass."
+ },
+ {
+  "title": "Where a labeled continue goes after the C# compiler sees it",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-popping-the-hood-on-labeled-loops-and-finding-no-labels-at-all-4ci0",
+  "author": "Giorgi Kobaidze",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "C# 15 lets an inner loop name the outer loop directly, as in continue nextOrder;. Opening the compiled example in ILSpy shows that the IL keeps only a branch to the outer loop's continuation point, which explains why a decompiler can show a plain break for code originally written with a labeled continue."
+ },
+ {
+  "title": "Put model and MCP traffic behind Azure AI Gateway",
+  "url": "https://www.infoq.com/news/2026/11/azure-ai-gateway-ga/",
+  "author": "Steef-Jan Wiggers",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "releases"
+  ],
+  "note": "Azure AI Gateway is generally available as a standalone service: applications call a model alias while the gateway handles authentication, routing and failover across providers, and it can expose MCP servers through a common endpoint with access policies. Explains how it fits with Azure API Management. Policy-based routing is available now; the Model Router remains in preview."
+ },
+ {
+  "title": "Give a coding agent current C# 15 and .NET 11 examples",
+  "url": "https://antondevtips.com/blog/i-taught-claude-dotnet-11",
+  "author": "Anton Martyniuk",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "csharp"
+  ],
+  "note": "After Claude proposed a workaround for something .NET 11 already supported, Anton wrote four skills covering C# 15, ASP.NET Core 11 and EF Core 11. The union skill names the target framework, the syntax to use and the older projects where it would fail to compile. Give the agent the same task with and without the skills and build both answers against the SDK your project targets."
+ },
+ {
+  "title": "Follow a slow shopping cart through Aspire, Redis and the catalog",
+  "url": "https://www.meziantou.net/following-a-slow-request-across-services-with-aspire-and-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 37,
+  "topics": [
+   "aspire",
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "A storefront makes a catalog call for every cart line even after the cache should be warm. The agent finds the faulty expiration setting but misreads it as 600 milliseconds: the Redis cache provider truncates durations to whole seconds, so the entry effectively expires immediately. Parallelizing the catalog calls would have left that bug in place."
+ },
+ {
+  "title": "Where a 371 ms request spent its time after a 2 ms query",
+  "url": "https://www.meziantou.net/adding-custom-opentelemetry-spans-so-an-ai-agent-can-see-inside-a-request.htm",
+  "author": "Gérald Barré",
+  "issue": 37,
+  "topics": [
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "Custom spans around the in-memory search phases, with a count of products examined, show ranking and counting enumerating the same lazy sequence twice: 300,000 match evaluations over 150,000 products. A span per item fills the exporter queue and drops the spans you need, while a count on a phase span answers the question with far less overhead."
+ },
+ {
+  "title": "50 practical improvements for projects staying on .NET 10",
+  "url": "https://codewithmukesh.com/blog/dotnet-10-tips/",
+  "author": "Mukesh Murugan",
+  "issue": 37,
+  "topics": [
+   "aspnet-core",
+   "data",
+   "architecture"
+  ],
+  "note": "Works well as a code-review companion: follow a list endpoint from HTTP to SQL and check that it passes the cancellation token, selects only the columns in the response and paginates the result. Also covers startup validation for configuration, consistent API errors with ProblemDetails and named EF Core query filters, most small enough for the next pull request."
+ },
+ {
+  "title": "Why a take-home .NET assessment deserves a dependency review",
+  "url": "https://www.darkreading.com/threat-intelligence/attackers-net-developers-poisoned-job-assessments",
+  "author": "Elizabeth Montalbano",
+  "issue": 37,
+  "topics": [
+   "security"
+  ],
+  "note": "Socket researchers identified 13 malicious NuGet packages linked to fake hiring exercises for Windows .NET developers, several posing as WPF or WinUI controls; building or running the supplied project could trigger them. Verify the recruiter, inspect project files and package build targets before the first build, and use an isolated environment. The article links to Socket's original report."
+ },
+ {
+  "title": "Teach the C# compiler when a successful lookup returns a value",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-nullable-reference-types/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A guide to nullable reference types that goes from #nullable enable to a familiar API design problem: a TryGet method that writes to an out string? parameter. [NotNullWhen(true)] tells the compiler the value is safe in the successful branch, so callers need no extra check or !. Also explains where runtime validation still belongs for external input."
+ },
+ {
   "title": "Aspire 17: a closer look at the tools you use every day",
   "url": "https://aspire.dev/whats-new/aspire-17/",
   "author": "Aspire Team",
