@@ -11,20 +11,35 @@ export type CuratedLink = {
 };
 
 // Editorial topics for the link library. The key is the URL slug under /links/.
-export const topics: Record<string, { label: string; description: string }> = {
-  releases: { label: '.NET releases', description: 'Previews, release candidates, servicing updates and what changed in each.' },
-  csharp: { label: 'C#', description: 'Language features, new syntax and practical C# techniques.' },
-  'aspnet-core': { label: 'ASP.NET Core', description: 'Web APIs, Blazor, middleware, authentication and hosting.' },
-  data: { label: 'Data & EF Core', description: 'EF Core, SQL, concurrency and working with data in .NET.' },
-  aspire: { label: 'Aspire', description: 'Building, running and deploying distributed apps with Aspire.' },
-  ai: { label: 'AI, agents & MCP', description: 'Building AI features, agents and MCP servers with .NET.' },
-  tooling: { label: 'Tooling', description: 'Visual Studio, VS Code, the .NET CLI, NuGet and developer workflow.' },
-  testing: { label: 'Testing', description: 'MSTest, xUnit, test strategy and testing what you ship.' },
-  architecture: { label: 'Architecture', description: 'Design patterns, domain modelling and code quality.' },
-  performance: { label: 'Performance', description: 'Runtime performance, Native AOT and trimming.' },
-  security: { label: 'Security', description: 'Authentication, tokens, supply chain and security updates.' },
-  observability: { label: 'Observability', description: 'Logging, tracing, metrics and diagnostics for .NET apps.' },
-  clients: { label: 'MAUI & desktop', description: 'Cross-platform and Windows client apps with .NET MAUI, WinUI and WinForms.' },
+// `description` is the short blurb shown on the page and in llms.txt; `metaDescription` is the
+// search snippet (120 to 160 characters, checked by scripts/check-seo.mjs).
+export const topics: Record<string, { label: string; description: string; metaDescription: string }> = {
+  releases: { label: '.NET releases', description: 'Previews, release candidates, servicing updates and what changed in each.',
+    metaDescription: 'Every .NET preview, release candidate and servicing update featured in The .NET Insider, with links to what changed and the articles that explain it.' },
+  csharp: { label: 'C#', description: 'Language features, new syntax and practical C# techniques.',
+    metaDescription: 'Curated C# articles from The .NET Insider: new language features and syntax, plus practical techniques and examples you can apply in everyday .NET code.' },
+  'aspnet-core': { label: 'ASP.NET Core', description: 'Web APIs, Blazor, middleware, authentication and hosting.',
+    metaDescription: 'Curated ASP.NET Core articles from The .NET Insider covering web APIs, Blazor, middleware, authentication and hosting, picked for working .NET developers.' },
+  data: { label: 'Data & EF Core', description: 'EF Core, SQL, concurrency and working with data in .NET.',
+    metaDescription: 'Curated EF Core and data articles from The .NET Insider covering EF Core features, SQL, queries, concurrency and practical ways to work with data in .NET.' },
+  aspire: { label: 'Aspire', description: 'Building, running and deploying distributed apps with Aspire.',
+    metaDescription: 'Curated Aspire articles from The .NET Insider on building, running and deploying distributed .NET apps, from local development to the cloud.' },
+  ai: { label: 'AI, agents & MCP', description: 'Building AI features, agents and MCP servers with .NET.',
+    metaDescription: 'Curated articles on building AI features with .NET: agents, MCP servers, Microsoft Agent Framework and Microsoft.Extensions.AI, from The .NET Insider.' },
+  tooling: { label: 'Tooling', description: 'Visual Studio, VS Code, the .NET CLI, NuGet and developer workflow.',
+    metaDescription: 'Curated tooling articles from The .NET Insider covering Visual Studio, VS Code, the .NET CLI, NuGet and the workflows that help .NET developers ship.' },
+  testing: { label: 'Testing', description: 'MSTest, xUnit, test strategy and testing what you ship.',
+    metaDescription: 'Curated testing articles from The .NET Insider: MSTest, xUnit, test strategy and practical ways to test the .NET code you ship with confidence.' },
+  architecture: { label: 'Architecture', description: 'Design patterns, domain modelling and code quality.',
+    metaDescription: 'Curated architecture articles from The .NET Insider on design patterns, domain modelling, clean code and keeping .NET codebases maintainable.' },
+  performance: { label: 'Performance', description: 'Runtime performance, Native AOT and trimming.',
+    metaDescription: 'Curated .NET performance articles from The .NET Insider: runtime improvements, benchmarks, memory allocations, Native AOT and ways to make apps faster.' },
+  security: { label: 'Security', description: 'Authentication, tokens, supply chain and security updates.',
+    metaDescription: 'Curated security articles from The .NET Insider covering authentication, tokens, supply chain risks and the security updates .NET developers should know.' },
+  observability: { label: 'Observability', description: 'Logging, tracing, metrics and diagnostics for .NET apps.',
+    metaDescription: 'Curated observability articles from The .NET Insider on logging, tracing, metrics, OpenTelemetry and diagnostics for .NET apps in production.' },
+  clients: { label: 'MAUI & desktop', description: 'Cross-platform and Windows client apps with .NET MAUI, WinUI and WinForms.',
+    metaDescription: 'Curated .NET MAUI and desktop articles from The .NET Insider covering cross-platform and Windows client apps built with .NET MAUI, WinUI and WinForms.' },
 };
 
 export const issues: Issue[] = [...issuesData].sort((a, b) => b.number - a.number);

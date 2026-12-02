@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const site = JSON.parse(readFileSync('src/config/site.json', 'utf8'));
@@ -103,6 +103,15 @@ for (const guide of JSON.parse(readFileSync('src/content/guides.json', 'utf8')))
   assert(items.every(item => guideHtml.includes(`href="${item.item.url.replace(/&/g, '&amp;')}"`)), 'Structured data must only list links shown on the page');
   assert.equal(node('BreadcrumbList').itemListElement.at(-1).item, url);
   if (!preview) assert(llms.includes(`## Guide: ${guide.title}`), `llms.txt missing guide outline: ${guide.slug}`);
+}
+
+// Search snippets: Bing Webmaster Tools flagged short descriptions on /sponsor/ and topic pages
+// (December 2026), so these pages carry a full 120 to 160 character description.
+const snippetPages = ['sponsor', ...readdirSync('out/links', { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `links/${e.name}`)];
+for (const page of snippetPages) {
+  const pageHtml = readFileSync(`out/${page}/index.html`, 'utf8');
+  const description = decode(pageHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? '');
+  assert(description.length >= 120 && description.length <= 160, `Meta description on /${page}/ must be 120 to 160 characters (is ${description.length})`);
 }
 
 const notFound = readFileSync('out/404.html', 'utf8');
