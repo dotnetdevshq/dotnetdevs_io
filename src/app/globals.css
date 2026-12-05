@@ -109,11 +109,30 @@ html { scroll-padding-top: 92px; }
 .mobile-menu nav { position: absolute; right: 0; top: 52px; z-index: 10; display: grid; gap: 2px; min-width: 200px; padding: 8px; border: 1px solid var(--card-border); border-radius: 16px; background: var(--surface); box-shadow: 0 16px 40px var(--shadow); }
 
 /* Footer */
-.site-footer { border-top: 1px solid var(--line); }
-.footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 24px 0 32px; font-size: 0.875rem; color: var(--muted); }
-.footer-row a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
-.footer-row a:hover { color: var(--ink); text-decoration: underline; }
-.footer-row .footer-sponsor { color: var(--violet-ink); font-weight: 600; }
+/* Footer: brand, three link columns, bottom bar. Always dark, in both themes. */
+.site-footer { --f-ink: #f4effb; --f-muted: rgba(244, 239, 251, 0.72); --f-dim: rgba(244, 239, 251, 0.56); --f-line: rgba(255, 255, 255, 0.10); --f-chip: rgba(255, 255, 255, 0.08); --f-chip-hover: rgba(255, 255, 255, 0.16); margin-top: 24px; background: #1c1527; color: var(--f-muted); font-size: 0.9375rem; }
+.footer-grid { display: grid; gap: 40px; padding: 56px 0 48px; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; }
+.footer-grid h2 { margin: 0 0 14px; font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: #cab6f1; }
+.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.footer-grid nav a, .footer-grid .footer-button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; color: var(--f-muted); font: inherit; text-decoration: none; cursor: pointer; }
+.footer-grid nav a:hover, .footer-grid .footer-button:hover { color: var(--f-ink); text-decoration: underline; }
+.footer-grid nav a[aria-current="page"] { color: var(--f-ink); font-weight: 600; }
+.footer-brand .wordmark, .footer-brand .wordmark:hover { color: var(--f-ink); }
+.footer-brand p { margin: 12px 0 0; max-width: 300px; line-height: 1.6; }
+.footer-contact { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: #cab6f1; font-weight: 600; text-decoration: none; }
+.footer-contact:hover { color: var(--f-ink); text-decoration: underline; }
+.footer-grid ul.footer-social { display: flex; flex-wrap: wrap; gap: 8px; max-width: 232px; }
+.footer-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--f-chip); transition: background .15s; }
+.footer-social a:hover { background: var(--f-chip-hover); }
+.footer-social img { filter: brightness(0) invert(1); opacity: .88; }
+.footer-bottom { border-top: 1px solid var(--f-line); }
+.footer-bottom .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 0 28px; font-size: 0.875rem; color: var(--f-dim); }
+.footer-bottom p { margin: 0; }
+.site-footer a:focus-visible, .site-footer button:focus-visible { outline-color: #cab6f1; }
+:root[data-theme="dark"] .site-footer { background: var(--inset); border-top: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site-footer { background: var(--inset); border-top: 1px solid var(--line); } }
+@media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; gap: 32px; padding-top: 44px; } }
 
 /* Section headings */
 .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 20px; }
@@ -351,11 +370,6 @@ html { scroll-padding-top: 92px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 .menu-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 8px 6px 2px 14px; border-top: 1px solid var(--line); font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
 
-/* About and legal footer row */
-.site-footer .footer-row + .footer-legal { padding-top: 0; margin-top: -16px; }
-.footer-legal nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
-.footer-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
-.footer-button:hover { color: var(--ink); text-decoration: underline; }
 
 /* Cookie banner: fixed to the bottom, never blocks reading or navigation. */
 .cookie-banner { position: fixed; inset: auto 16px 16px; z-index: 30; display: flex; justify-content: center; pointer-events: none; }
