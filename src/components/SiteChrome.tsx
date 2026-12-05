@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu } from 'lucide-react';
 import { LogoMark } from './LogoMark';
 import { ThemeToggle } from './ThemeToggle';
 import { CookieSettingsButton } from './CookieConsent';
-import { site, isDesignPreview, validDestination, externalProps } from '@/lib/site';
+import { site, socialLinks, isDesignPreview, validDestination, externalProps } from '@/lib/site';
 
 export const navigation = [
   { href: '/newsletter/', label: 'Newsletter' },
@@ -15,6 +16,7 @@ export const navigation = [
 
 export const legal = [
   { href: '/about/', label: 'About' },
+  { href: '/sponsor/', label: 'Sponsor us' },
   { href: '/privacy/', label: 'Privacy and cookies' },
   { href: '/terms/', label: 'Terms of use' },
 ] as const;
@@ -52,17 +54,38 @@ export function SiteChrome({ current, children }: { current: Section; children: 
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
     <footer className="site-footer">
-      <div className="container footer-row">
-        <span>© {new Date().getFullYear()} {site.brand}</span>
-        <NavLinks current={current} />
-        <Link className="footer-sponsor" href="/sponsor/" aria-current={current === '/sponsor/' ? 'page' : undefined}>Sponsor us</Link>
-        {validDestination(site.contact.url, true) && <a href={site.contact.url!}>{site.contact.url!.replace(/^mailto:/, '')}</a>}
-      </div>
-      <div className="container footer-row footer-legal">
-        <nav aria-label="About and legal">
-          {legal.map(item => <Link key={item.href} href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</Link>)}
-          <CookieSettingsButton />
+      <div className="container footer-grid">
+        <div className="footer-brand">
+          <Link href="/" className="wordmark" aria-label={`${site.brand} home`}>
+            <LogoMark size={36} />
+            <span>{site.brand}</span>
+          </Link>
+          <p>{site.tagline}</p>
+          {validDestination(site.contact.url, true) && <a className="footer-contact" href={site.contact.url!}>{site.contact.url!.replace(/^mailto:/, '')}</a>}
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore">Explore</h2>
+          <ul>{navigation.map(item => <li key={item.href}><Link href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</Link></li>)}</ul>
         </nav>
+        <nav aria-labelledby="footer-about">
+          <h2 id="footer-about">About and legal</h2>
+          <ul>
+            {legal.map(item => <li key={item.href}><Link href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</Link></li>)}
+            <li><CookieSettingsButton /></li>
+          </ul>
+        </nav>
+        {socialLinks.length > 0 && <div>
+          <h2>Follow</h2>
+          <ul className="footer-social">
+            {socialLinks.map(link => <li key={link.id}><a href={link.url!} aria-label={link.label} title={link.label} {...externalProps(link.url!)}><Image src={`/icons/${link.id}.svg`} width={18} height={18} alt="" unoptimized /></a></li>)}
+          </ul>
+        </div>}
+      </div>
+      <div className="footer-bottom">
+        <div className="container">
+          <p>© {new Date().getFullYear()} {site.brand}. Every link credits its original author.</p>
+          <a className="button button-small" href={site.newsletter.subscribeUrl} {...externalProps(site.newsletter.subscribeUrl)}>Subscribe to {site.newsletter.title}</a>
+        </div>
       </div>
     </footer>
   </div>;
