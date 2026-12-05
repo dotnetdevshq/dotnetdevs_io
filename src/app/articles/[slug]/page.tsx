@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
   return pageMetadata(`/articles/${article.slug}/`, article.seoTitle ?? article.title, article.description, {
     image: { path: articleImagePath(article), alt: `${article.title}: an article from ${site.name}` },
-    modified: article.reviewed,
+    published: article.published, modified: article.reviewed,
   });
 }
 

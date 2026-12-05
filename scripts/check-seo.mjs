@@ -114,6 +114,7 @@ for (const article of JSON.parse(readFileSync('src/content/articles.json', 'utf8
   const articleMeta = new Map([...articleHtml.matchAll(/<meta\s+[^>]*>/g)].map(([tag]) => [tag.match(/(?:name|property)="([^"]+)"/)?.[1], decode(tag.match(/content="([^"]*)"/)?.[1] ?? '')]));
   assert.equal(articleMeta.get('og:image'), new URL(imagePath, site.canonicalUrl).href);
   assert.equal(articleMeta.get('og:type'), 'article');
+  assert.equal(articleMeta.get('article:published_time'), article.published);
   assert.equal(articleMeta.get('article:modified_time'), article.reviewed);
   assert.equal(articleMeta.get('description'), article.description);
   assert(article.description.length >= 120 && article.description.length <= 160, `Article description must be 120 to 160 characters: ${article.slug} (is ${article.description.length})`);

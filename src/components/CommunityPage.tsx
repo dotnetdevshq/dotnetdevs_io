@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiteChrome } from './SiteChrome';
 import { site, socialLinks, isDesignPreview, validDestination, externalProps } from '@/lib/site';
-import { issues, latestIssue, links, issueUrl, formatDate, guides, posts, topics, activeTopics, linksForTopic, sourceName, mediaKit } from '@/lib/content';
+import { issues, latestIssue, links, issueUrl, formatDate, guides, posts, articles, topics, activeTopics, linksForTopic, sourceName, mediaKit } from '@/lib/content';
 
 // "141,445" -> "141K+". Rounded down so the figure never overstates the dated snapshot.
 function compact(value: string) {
@@ -71,6 +71,23 @@ export function CommunityPage() {
           {topicTiles.map(t => <li key={t}><Link href={`/links/${t}/`}><span>{topics[t].label}</span><span className="count">{linksForTopic(t).length}</span></Link></li>)}
         </ul>
       </section>
+
+      {articles.length > 0 && <section className="home-section" aria-labelledby="articles-title">
+        <div className="section-heading">
+          <h2 id="articles-title">Latest articles</h2>
+          <Link className="section-link" href="/articles/">All articles<ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
+        <ul className="article-cards">
+          {articles.slice(0, 2).map(article => <li key={article.slug}>
+            <Link className="guide-card" href={`/articles/${article.slug}/`}>
+              <span className="kicker">Article · {article.items.length} picks</span>
+              <span className="guide-card-title">{article.title}</span>
+              <ol>{article.items.slice(0, 3).map(item => <li key={item.name}>{item.name}</li>)}</ol>
+              <span className="card-action">Read the article<ArrowRight size={16} aria-hidden="true" /></span>
+            </Link>
+          </li>)}
+        </ul>
+      </section>}
 
       {(guide || post) && <section className="home-section split-row" aria-label="Guides and posts">
         {guide && <Link className="guide-card" href={`/guides/${guide.slug}/`}>
