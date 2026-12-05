@@ -3,6 +3,7 @@ import linksData from '@/content/links.json';
 import mediaKitData from '@/content/media-kit.json';
 import guidesData from '@/content/guides.json';
 import postsData from '@/content/posts.json';
+import articlesData from '@/content/articles.json';
 import { site } from '@/lib/site';
 
 export type Issue = { number: number; date: string; slug: string; tags: string[]; summary?: string };
@@ -86,3 +87,25 @@ export type Post = {
   summary: string; caveats?: string;
 };
 export const posts: Post[] = postsData;
+
+// Articles are our own editorial pieces: a ranked list of picks, each with verified facts,
+// setup code and links to the project. Text may mark inline code with backticks.
+export type ArticleLinkRef = { label: string; url: string };
+export type ArticleSetup = { label: string; language: 'shell' | 'csharp' | 'json'; code: string };
+export type ArticleItem = {
+  name: string; category: string; summary: string; why: string;
+  facts: { label: string; value: string }[]; setup: ArticleSetup[];
+  caveat?: string; links: ArticleLinkRef[];
+};
+export type ArticleNote = { title: string; paragraphs?: string[]; points?: string[]; sources?: ArticleLinkRef[] };
+export type Article = {
+  slug: string; title: string; seoTitle?: string; description: string; about?: string[];
+  published: string; reviewed: string; reviewedLabel: string; intro: string[];
+  method: { title: string; points: string[] }; items: ArticleItem[]; notes: ArticleNote[];
+  furtherReading: string[];
+};
+export const articles: Article[] = articlesData as Article[];
+export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
+export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.
+export const articleImagePath = (article: Article) => `/og/articles/${article.slug}.png`;

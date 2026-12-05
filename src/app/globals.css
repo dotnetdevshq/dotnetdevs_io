@@ -242,6 +242,32 @@ html { scroll-padding-top: 92px; }
 .guide-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 16px; }
 .guide-list .guide-card { min-height: 0; }
 
+/* Articles: a ranked list of picks, each with facts, setup code and project links. */
+.guide-hero .lead + .lead { margin-top: 12px; }
+.steps > * { min-width: 0; } /* long code lines scroll inside their block instead of widening the page */
+.step-card code, .guide-hero code { font-family: var(--mono); font-size: 0.875em; padding: 1px 5px; border-radius: 6px; background: var(--tint); overflow-wrap: anywhere; }
+.pick-card > p, .article-note p, .article-note li { margin: 0 0 12px; line-height: 1.65; }
+.pick-card .step-heading .kicker { margin: 0 0 2px; }
+.article-note h2 { margin: 0 0 12px; font-size: 1.25rem; letter-spacing: -0.4px; }
+.article-note ul { margin: 0 0 12px; padding-left: 20px; }
+.article-note li + li { margin-top: 6px; }
+.article-note > :last-child { margin-bottom: 0; }
+.pick-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.pick-facts div { display: flex; gap: 6px; align-items: baseline; padding: 6px 12px; border-radius: 10px; background: var(--inset); border: 1px solid var(--inset-border); font-size: 0.875rem; }
+.pick-facts dt { color: var(--muted); }
+.pick-facts dt::after { content: ":"; }
+.pick-facts dd { margin: 0; font-weight: 600; }
+.pick-facts code { background: none; padding: 0; }
+.code-figure { margin: 16px 0 0; }
+.code-figure figcaption { margin-bottom: 6px; font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.code-block { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--inset); border: 1px solid var(--inset-border); overflow-x: auto; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; tab-size: 4; }
+.code-block code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+.pick-caveat { margin-top: 16px !important; padding: 12px 16px; border-radius: 12px; border-left: 3px solid var(--violet); background: var(--tint); font-size: 0.9375rem; }
+.pick-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0 !important; padding: 0 !important; }
+.pick-links li + li { margin-top: 0; }
+.pick-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.pick-links a:hover { text-decoration: underline; }
+
 /* Newsletter archive */
 .content-section { margin-top: 40px; }
 .issue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

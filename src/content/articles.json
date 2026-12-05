@@ -1,0 +1,500 @@
+[
+  {
+    "slug": "top-open-source-dotnet-libraries",
+    "title": "10 open source libraries every .NET developer should know",
+    "seoTitle": "Top 10 open source .NET libraries in 2026",
+    "description": "Ten free, open source .NET libraries for logging, validation, data access, mapping, HTTP clients, messaging, APIs, testing, benchmarks and console apps.",
+    "about": ["Serilog", "FluentValidation", "Dapper", "Mapperly", "Refit", "Wolverine", "Scalar", "Testcontainers", "BenchmarkDotNet", "Spectre.Console", "NuGet", "Open source", "C#", ".NET"],
+    "published": "2026-12-05",
+    "reviewed": "2026-12-05",
+    "reviewedLabel": "December 2026",
+    "intro": [
+      "The .NET base class library covers a lot, but most real projects still pull in a handful of community packages. This list is the ten we would reach for first in a new ASP.NET Core or console project in late 2026, one per job, from logging to benchmarks.",
+      "Several well-known libraries moved to paid licenses in the last two years, so every pick here is open source and free for commercial use today. We checked each license, the latest stable version and the setup code against the project's own repository, documentation and NuGet page on December 5, 2026."
+    ],
+    "method": {
+      "title": "How we chose",
+      "points": [
+        "Open source under a permissive license (MIT or Apache 2.0), with no fee for commercial use.",
+        "Actively maintained: a stable or preview release in the last twelve months.",
+        "Solves a job most teams have, and does it better or more simply than the built-in option.",
+        "Works with current .NET versions and the usual hosting model (`WebApplication`, dependency injection, `ILogger`)."
+      ]
+    },
+    "items": [
+      {
+        "name": "Serilog",
+        "category": "Logging",
+        "summary": "Structured logging. Message templates such as `\"Order {OrderId} shipped\"` keep `OrderId` as a named property, so your logs become events you can filter and query. Sinks write to the console, files, Seq, OpenTelemetry and many other destinations.",
+        "why": "It plugs into Microsoft.Extensions.Logging with one line, so code that already uses `ILogger<T>` keeps working while you gain enrichers, sinks and request logging.",
+        "facts": [
+          { "label": "License", "value": "Apache 2.0" },
+          { "label": "Version at review", "value": "Serilog 4.4.2, Serilog.AspNetCore 11.0.1" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Serilog.AspNetCore" },
+          { "label": "Program.cs", "language": "csharp", "code": "using Serilog;\n\nLog.Logger = new LoggerConfiguration()\n    .WriteTo.Console()\n    .CreateLogger();\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSerilog();\n\nvar app = builder.Build();\napp.UseSerilogRequestLogging();\napp.MapGet(\"/\", () => \"Hello World!\");\napp.Run();" }
+        ],
+        "caveat": "The separate serilog-aspnetcore repository was archived on December 4, 2026. Its code now lives in the main Serilog repository, and the `Serilog.AspNetCore` package continues as before.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/serilog/serilog" },
+          { "label": "Website", "url": "https://serilog.net" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Serilog.AspNetCore" }
+        ]
+      },
+      {
+        "name": "FluentValidation",
+        "category": "Validation",
+        "summary": "Strongly typed validation rules written as code in a validator class, instead of attributes scattered across your models. Rules can be conditional, async and reused across validators, and failures come back as a structured result.",
+        "why": "Validation logic stays in one testable place, separate from the model, which keeps request types clean as rules grow.",
+        "facts": [
+          { "label": "License", "value": "Apache 2.0" },
+          { "label": "Version at review", "value": "12.2.0 (targets .NET 8 and later)" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package FluentValidation" },
+          { "label": "Example", "language": "csharp", "code": "using FluentValidation;\n\npublic class CustomerValidator : AbstractValidator<Customer>\n{\n    public CustomerValidator()\n    {\n        RuleFor(x => x.Surname).NotEmpty();\n        RuleFor(x => x.Forename).NotEmpty().WithMessage(\"Please specify a first name\");\n    }\n}\n\nvar result = new CustomerValidator().Validate(customer);\nif (!result.IsValid) { /* result.Errors lists each failure */ }" }
+        ],
+        "caveat": "The maintainer asks companies that use FluentValidation commercially to sponsor the project. This is a request, not a license condition. Projects still on older runtimes should stay on version 11.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/FluentValidation/FluentValidation" },
+          { "label": "Docs", "url": "https://docs.fluentvalidation.net" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/FluentValidation" }
+        ]
+      },
+      {
+        "name": "Dapper",
+        "category": "Data access",
+        "summary": "A micro-ORM: extension methods on `DbConnection` that run your SQL and map the rows to objects, with parameters passed as an anonymous object. You write the SQL; Dapper removes the `DataReader` boilerplate.",
+        "why": "It sits comfortably next to EF Core for reporting queries, hot paths and existing stored procedures, where you want exact control over the SQL with very little overhead.",
+        "facts": [
+          { "label": "License", "value": "Apache 2.0" },
+          { "label": "Version at review", "value": "2.1.100" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Dapper" },
+          { "label": "Example", "language": "csharp", "code": "using Dapper;\n\nvar customers = (await connection.QueryAsync<Customer>(\n    \"select * from Customers where Region = @region\",\n    new { region })).AsList();" }
+        ],
+        "caveat": "Strings are sent as `nvarchar` by default. Against a `varchar` column on SQL Server, that implicit conversion can stop an index from being used; pass a `DbString` with `IsAnsi = true` for those columns.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/DapperLib/Dapper" },
+          { "label": "Docs", "url": "https://www.learndapper.com/" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Dapper" }
+        ]
+      },
+      {
+        "name": "Mapperly",
+        "category": "Object mapping",
+        "summary": "A source generator for object-to-object mapping. You declare a partial method and Mapperly writes the mapping code at compile time, so there is no reflection at runtime and you can read exactly what it generated.",
+        "why": "It is fast, works with trimming and Native AOT, reports unmapped properties as build diagnostics, and is a free choice now that AutoMapper needs a paid license for most commercial use.",
+        "facts": [
+          { "label": "License", "value": "Apache 2.0" },
+          { "label": "Version at review", "value": "4.3.1 (5.0 in preview)" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Riok.Mapperly" },
+          { "label": "Example", "language": "csharp", "code": "using Riok.Mapperly.Abstractions;\n\n[Mapper]\npublic partial class CarMapper\n{\n    public partial CarDto CarToCarDto(Car car);\n}\n\nvar dto = new CarMapper().CarToCarDto(car);" }
+        ],
+        "links": [
+          { "label": "Repository", "url": "https://github.com/riok/mapperly" },
+          { "label": "Docs", "url": "https://mapperly.riok.app" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Riok.Mapperly" }
+        ]
+      },
+      {
+        "name": "Refit",
+        "category": "HTTP clients",
+        "summary": "Describe a REST API as a C# interface with attributes such as `[Get(\"/people/{id}\")]`, and Refit generates the client. Version 17 generates the implementation at build time and works with System.Text.Json source generation.",
+        "why": "Typed API clients without hand-written `HttpClient` plumbing, registered through `IHttpClientFactory` so they pick up the same handlers, resilience and telemetry as the rest of your app.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "17.1.0" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Refit\ndotnet add package Refit.HttpClientFactory" },
+          { "label": "Example", "language": "csharp", "code": "using System.Text.Json.Serialization;\nusing Refit;\n\npublic interface IPeopleApi\n{\n    [Get(\"/people/{id}\")]\n    Task<Person> GetPersonAsync(int id, CancellationToken cancellationToken);\n}\n\n[JsonSerializable(typeof(Person))]\npartial class AppJsonContext : JsonSerializerContext { }\n\n// Program.cs\nbuilder.Services.AddRefitGeneratedClient<IPeopleApi>(AppJsonContext.Default)\n    .ConfigureHttpClient(client => client.BaseAddress = new Uri(\"https://api.example.com\"));" }
+        ],
+        "caveat": "If you are upgrading an older project, the reflection-based `AddRefitClient<T>` registration now needs the separate `Refit.HttpClientFactory.Reflection` package. The generated registration above is the default path.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/reactiveui/refit" },
+          { "label": "Docs", "url": "https://www.reactiveui.net/documentation/refit/" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Refit" }
+        ]
+      },
+      {
+        "name": "Wolverine",
+        "category": "Messaging and mediator",
+        "summary": "An in-process mediator and a message bus in one library. Handlers are plain classes found by naming convention, with no interfaces to implement, and the same handlers can run from local queues or external brokers such as RabbitMQ and Azure Service Bus.",
+        "why": "It covers what many teams used MediatR and MassTransit for, both of which are now commercial, and adds durable messaging with a transactional outbox when you need it.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "6.67.0 (7.0 in release candidate)" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package WolverineFx" },
+          { "label": "Example", "language": "csharp", "code": "using Wolverine;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Host.UseWolverine();\n\nvar app = builder.Build();\napp.MapPost(\"/issues\", (CreateIssue command, IMessageBus bus) =>\n    bus.InvokeAsync<IssueCreated>(command));\napp.Run();\n\npublic record CreateIssue(string Title);\npublic record IssueCreated(Guid Id);\n\n// Discovered by convention: no registration needed.\npublic class CreateIssueHandler\n{\n    public IssueCreated Handle(CreateIssue command) => new(Guid.NewGuid());\n}" }
+        ],
+        "caveat": "Wolverine 7.0 is in release candidate, so check the migration guide before upgrading. JasperFx Software sells support and consulting; the library itself is MIT.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/JasperFx/wolverine" },
+          { "label": "Docs", "url": "https://wolverinefx.net" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/WolverineFx" }
+        ]
+      },
+      {
+        "name": "Scalar",
+        "category": "API reference",
+        "summary": "An interactive API reference for the OpenAPI document ASP.NET Core generates with `Microsoft.AspNetCore.OpenApi`. You can browse endpoints, see schemas and send test requests from the browser.",
+        "why": "The ASP.NET Core templates stopped including Swagger UI in .NET 9. Scalar is a modern replacement that takes two lines on top of the built-in OpenAPI support.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "Scalar.AspNetCore 3.4.3" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Scalar.AspNetCore" },
+          { "label": "Program.cs", "language": "csharp", "code": "using Scalar.AspNetCore;\n\nbuilder.Services.AddOpenApi();\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi();\n    app.MapScalarApiReference(); // browse to /scalar\n}" }
+        ],
+        "caveat": "Scalar's optional AI agent feature has a small free tier on localhost and needs an Agent key in production. The API reference itself does not need it.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/scalar/scalar" },
+          { "label": "Docs", "url": "https://scalar.com/products/api-references/integrations/aspnetcore/integration" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Scalar.AspNetCore" }
+        ]
+      },
+      {
+        "name": "Testcontainers for .NET",
+        "category": "Integration testing",
+        "summary": "Starts real dependencies, such as PostgreSQL, SQL Server, Redis or RabbitMQ, in throwaway Docker containers from your test code, and removes them afterwards. Ready-made modules handle ports, credentials and readiness checks.",
+        "why": "Integration tests run against the same database engine you ship on, instead of an in-memory fake that behaves differently, and they work the same on a laptop and in CI.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "4.17.0" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Testcontainers.PostgreSql" },
+          { "label": "Example", "language": "csharp", "code": "using Testcontainers.PostgreSql;\n\nawait using var postgres = new PostgreSqlBuilder(\"postgres:17\").Build();\nawait postgres.StartAsync();\n\nvar connectionString = postgres.GetConnectionString();\n// Point your DbContext or Dapper connection at connectionString." }
+        ],
+        "caveat": "Developer machines and CI agents need Docker or a compatible container runtime.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/testcontainers/testcontainers-dotnet" },
+          { "label": "Docs", "url": "https://dotnet.testcontainers.org" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Testcontainers.PostgreSql" }
+        ]
+      },
+      {
+        "name": "BenchmarkDotNet",
+        "category": "Benchmarking",
+        "summary": "Turns methods into reliable micro-benchmarks. It handles warm-up, runs many iterations in a separate process, applies statistics and can report allocations, so you compare real numbers instead of a `Stopwatch` guess.",
+        "why": "It is the standard tool the .NET runtime team and most library authors use. Before you optimize a hot path, measure it here.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "0.15.8 (0.16 in preview)" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package BenchmarkDotNet" },
+          { "label": "Program.cs", "language": "csharp", "code": "using BenchmarkDotNet.Attributes;\nusing BenchmarkDotNet.Running;\n\nBenchmarkRunner.Run<JoinBenchmarks>();\n\n[MemoryDiagnoser]\npublic class JoinBenchmarks\n{\n    private readonly string[] words = Enumerable.Repeat(\"dotnet\", 100).ToArray();\n\n    [Benchmark(Baseline = true)]\n    public string Concat() => string.Concat(words);\n\n    [Benchmark]\n    public string Join() => string.Join(\"\", words);\n}" }
+        ],
+        "caveat": "Always run benchmarks in Release mode: `dotnet run -c Release`. The version number is still below 1.0, but the library has been stable and widely used for years.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/dotnet/BenchmarkDotNet" },
+          { "label": "Docs", "url": "https://benchmarkdotnet.org" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/BenchmarkDotNet" }
+        ]
+      },
+      {
+        "name": "Spectre.Console",
+        "category": "Console apps",
+        "summary": "Rich output for console apps: colored markup, tables, trees, progress bars, spinners and interactive prompts, with sensible fallbacks when the terminal cannot show colors.",
+        "why": "Internal tools and CLIs become far easier to read and use, with very little code.",
+        "facts": [
+          { "label": "License", "value": "MIT" },
+          { "label": "Version at review", "value": "0.57.2" }
+        ],
+        "setup": [
+          { "label": "Install", "language": "shell", "code": "dotnet add package Spectre.Console" },
+          { "label": "Example", "language": "csharp", "code": "using Spectre.Console;\n\nAnsiConsole.MarkupLine(\"[bold blue]Welcome[/] to [green]Spectre.Console[/]!\");\n\nvar table = new Table()\n    .AddColumn(\"Feature\")\n    .AddColumn(\"Description\")\n    .AddRow(\"[green]Markup[/]\", \"Rich text with colors and styles\");\nAnsiConsole.Write(table);" }
+        ],
+        "caveat": "For command-line parsing with commands and options, add the companion `Spectre.Console.Cli` package.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/spectreconsole/spectre.console" },
+          { "label": "Docs", "url": "https://spectreconsole.net" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/Spectre.Console" }
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "title": "Popular libraries that changed their terms",
+        "paragraphs": [
+          "These are still widely used and the source is still public, but check the terms before you add or upgrade them in a commercial product."
+        ],
+        "points": [
+          "AutoMapper and MediatR: current versions need a paid license for most commercial use. Mapperly and Wolverine above are free alternatives.",
+          "MassTransit: version 9 is commercial. Version 8 remains Apache 2.0.",
+          "FluentAssertions: version 8 needs a paid license for commercial use. Version 7 remains Apache 2.0.",
+          "Polly: still BSD 3-Clause, but since November 16, 2026 companies earning at least US $20,000 from a product that uses Polly are asked to pay a US $20 per month maintenance fee. Per the Polly README, it applies only to the next major version released after that date and only to direct references; using Polly through `Microsoft.Extensions.Http.Resilience` is not affected."
+        ],
+        "sources": [
+          { "label": "Polly maintenance fee announcement", "url": "https://thepollyproject.org/2026/07/14/polly-osmf-announcement.html" }
+        ]
+      },
+      {
+        "title": "Check before you upgrade",
+        "paragraphs": [
+          "A NuGet package reference does not ask you to accept a license, so a license change can arrive with a routine version bump. Before upgrading a dependency across a major version, look at the License field on its nuget.org page and the LICENSE file in its repository."
+        ]
+      }
+    ],
+    "furtherReading": [
+      "https://ranbook.cloud/posts/serilog-http-payload-logging/",
+      "https://consultwithgriff.com/dapper-nvarchar-implicit-conversion-performance-trap/",
+      "https://www.milanjovanovic.tech/blog/implementing-the-saga-pattern-with-wolverine",
+      "https://ravindradevrani.com/posts/configuring-dotnet-core-app-for-swagger-ui-or-scalar/"
+    ]
+  },
+  {
+    "slug": "top-mcp-servers-for-dotnet-development",
+    "title": "10 MCP servers worth setting up for .NET development",
+    "seoTitle": "Top 10 MCP servers for .NET developers in 2026",
+    "description": "Ten MCP servers that make coding agents better at .NET work: docs, GitHub, NuGet, Aspire, browser testing, Azure, Azure DevOps and SQL, with setup steps.",
+    "about": ["Model Context Protocol", "MCP servers", "Microsoft Learn MCP", "GitHub MCP Server", "NuGet MCP Server", "Aspire", "Playwright MCP", "Azure MCP Server", "Azure DevOps", "Data API builder", "GitHub Copilot", "Claude Code", ".NET"],
+    "published": "2026-12-05",
+    "reviewed": "2026-12-05",
+    "reviewedLabel": "December 2026",
+    "intro": [
+      "The Model Context Protocol (MCP) lets coding agents, such as GitHub Copilot in Visual Studio and VS Code, Copilot CLI, Claude Code and Cursor, call tools outside the editor. The right servers turn an agent that guesses from its training data into one that reads current docs, checks real package versions, looks at your running app and opens the pull request.",
+      "These are the ten we would set up for .NET work in late 2026. For each one we checked the setup steps, authentication and status against the publisher's own repository or documentation on December 5, 2026. Commands and JSON below use the VS Code `.vscode/mcp.json` format unless noted; other clients use the same command or URL in their own config."
+    ],
+    "method": {
+      "title": "Before you add servers",
+      "points": [
+        "Fewer is better. Every server adds its tool descriptions to the agent's context. Turn on the few a project needs, and use read-only modes and toolset filters where a server offers them.",
+        "A server acts with your permissions. Local servers run on your machine as you, and cloud servers use your account. Give them the least access that works.",
+        "Install from publishers you trust. Most entries below are run by the vendor of the product they connect to.",
+        "`npx` and `dnx` commands with `@latest` or no version fetch the newest release each time. Pin a version where your team needs repeatable setups."
+      ]
+    },
+    "items": [
+      {
+        "name": "Microsoft Learn MCP Server",
+        "category": "Documentation",
+        "summary": "Searches and fetches Microsoft's official documentation and code samples, including all of the .NET, ASP.NET Core, EF Core and Azure docs. Three tools: docs search, docs fetch and code sample search.",
+        "why": "Agents stop inventing APIs that were renamed two versions ago. It is remote, read-only and free, with nothing to install, so it is the first server to add.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft" },
+          { "label": "Runs", "value": "Remote" },
+          { "label": "Auth", "value": "None" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"microsoft-learn\": {\n      \"type\": \"http\",\n      \"url\": \"https://learn.microsoft.com/api/mcp\"\n    }\n  }\n}" }
+        ],
+        "caveat": "In Claude Code, the Microsoft Docs plugin sets it up: `/plugin install microsoft-docs@claude-plugins-official`.",
+        "links": [
+          { "label": "Docs", "url": "https://learn.microsoft.com/training/support/mcp" },
+          { "label": "Repository", "url": "https://github.com/MicrosoftDocs/mcp" }
+        ]
+      },
+      {
+        "name": "Context7",
+        "category": "Library docs",
+        "summary": "Pulls current, version-specific documentation and code examples for third-party libraries into the agent's context. Two tools: one resolves a library name, the other queries its docs.",
+        "why": "It covers the open source packages Microsoft Learn does not, which is where agents most often fall back on outdated examples.",
+        "facts": [
+          { "label": "Publisher", "value": "Upstash" },
+          { "label": "Runs", "value": "Remote" },
+          { "label": "Auth", "value": "Optional API key for higher rate limits" },
+          { "label": "License", "value": "MIT" }
+        ],
+        "setup": [
+          { "label": "Guided setup (Node 22.13 or later)", "language": "shell", "code": "npx ctx7 setup" },
+          { "label": "Or connect directly", "language": "json", "code": "{\n  \"servers\": {\n    \"context7\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.context7.com/mcp\"\n    }\n  }\n}" }
+        ],
+        "caveat": "Your library names and questions are sent to Upstash's hosted service.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/upstash/context7" }
+        ]
+      },
+      {
+        "name": "GitHub MCP Server",
+        "category": "Source control",
+        "summary": "GitHub's official server: repositories, code, issues, pull requests, Actions runs, Dependabot and security alerts, discussions and more, grouped into toolsets.",
+        "why": "The agent can read the issue it is fixing, check why a workflow failed and open the pull request, without you copying text between windows.",
+        "facts": [
+          { "label": "Publisher", "value": "GitHub" },
+          { "label": "Runs", "value": "Remote, or locally with Docker" },
+          { "label": "Auth", "value": "OAuth or a personal access token" },
+          { "label": "License", "value": "MIT" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"github\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.githubcopilot.com/mcp/\"\n    }\n  }\n}" }
+        ],
+        "caveat": "It is one of the larger servers. Enable only the toolsets you use (for example `repos,issues,pull_requests`), and use read-only mode for agents that only need to look.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/github/github-mcp-server" }
+        ]
+      },
+      {
+        "name": "NuGet MCP Server",
+        "category": "Packages",
+        "summary": "Gives the agent live NuGet data: it finds and fixes vulnerable packages, updates packages to versions compatible with your project, and helps review package sources.",
+        "why": "Agents tend to suggest package versions from memory. This server checks the real feed, so upgrades and security fixes use versions that exist and fit your target framework.",
+        "facts": [
+          { "label": "Publisher", "value": "NuGet (Microsoft)" },
+          { "label": "Runs", "value": "Locally with `dnx` (.NET 10 SDK or later)" },
+          { "label": "Auth", "value": "None" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"nuget\": {\n      \"type\": \"stdio\",\n      \"command\": \"dnx\",\n      \"args\": [\"NuGet.Mcp.Server\", \"--source\", \"https://api.nuget.org/v3/index.json\", \"--yes\"]\n    }\n  }\n}" }
+        ],
+        "caveat": "Visual Studio 2026 includes it: enable it once from the tools menu in GitHub Copilot Chat. The August 2025 preview announcement used a `--prerelease` flag that current setups no longer need.",
+        "links": [
+          { "label": "Docs", "url": "https://learn.microsoft.com/nuget/concepts/nuget-mcp-server" },
+          { "label": "NuGet", "url": "https://www.nuget.org/packages/NuGet.Mcp.Server" }
+        ]
+      },
+      {
+        "name": "Aspire MCP server",
+        "category": "Running app",
+        "summary": "Connects the agent to your running Aspire app: resource state and health, console and structured logs, distributed traces, and commands to start, stop or restart resources. It can also search the Aspire docs and integration catalog.",
+        "why": "After a change, the agent can check the logs and traces of the whole app itself instead of asking you what happened.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft (Aspire)" },
+          { "label": "Runs", "value": "Locally, through the Aspire CLI" },
+          { "label": "Auth", "value": "None" },
+          { "label": "License", "value": "MIT" }
+        ],
+        "setup": [
+          { "label": "Let the CLI write the config", "language": "shell", "code": "aspire agent init" },
+          { "label": "Or add it yourself", "language": "json", "code": "{\n  \"servers\": {\n    \"aspire\": {\n      \"type\": \"stdio\",\n      \"command\": \"aspire\",\n      \"args\": [\"agent\", \"mcp\"]\n    }\n  }\n}" }
+        ],
+        "caveat": "It is for local development only. The Aspire docs now recommend Aspire skills for most agent workflows and describe the MCP server as optional. The older MCP server built into the dashboard was removed, so rerun `aspire agent init` if you set that one up.",
+        "links": [
+          { "label": "Docs", "url": "https://aspire.dev/get-started/aspire-mcp-server/" }
+        ]
+      },
+      {
+        "name": "Playwright MCP",
+        "category": "Browser testing",
+        "summary": "Lets the agent drive a real browser: navigate, click, type, fill forms and take screenshots. It works from accessibility snapshots rather than pixels, so actions are fast and precise.",
+        "why": "The agent can check its own Blazor or Razor Pages change in the browser, reproduce a UI bug, or sketch a Playwright test from what it just did.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft" },
+          { "label": "Runs", "value": "Locally (Node 20 or later)" },
+          { "label": "Auth", "value": "None" },
+          { "label": "License", "value": "Apache 2.0" }
+        ],
+        "setup": [
+          { "label": "Claude Code", "language": "shell", "code": "claude mcp add playwright npx @playwright/mcp@latest" },
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"playwright\": {\n      \"command\": \"npx\",\n      \"args\": [\"@playwright/mcp@latest\"]\n    }\n  }\n}" }
+        ],
+        "caveat": "Its README says it is not a security boundary. Point it at your local app and sites you trust, and leave the optional code-execution capability off.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/microsoft/playwright-mcp" }
+        ]
+      },
+      {
+        "name": "Chrome DevTools MCP",
+        "category": "Front-end debugging",
+        "summary": "Gives the agent the Chrome DevTools: performance traces with insights, network requests, console messages with source-mapped stack traces, screenshots and browser automation.",
+        "why": "When a page is slow or a script fails, the agent can record a trace and read the network and console itself, then propose a fix based on evidence.",
+        "facts": [
+          { "label": "Publisher", "value": "Chrome DevTools team" },
+          { "label": "Runs", "value": "Locally (Node and stable Chrome)" },
+          { "label": "Auth", "value": "None" },
+          { "label": "License", "value": "Apache 2.0" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"chrome-devtools\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]\n    }\n  }\n}" }
+        ],
+        "caveat": "Usage statistics are on by default (turn them off with `--no-usage-statistics`), and performance tools may send trace URLs to the Chrome UX Report API (`--no-performance-crux` turns that off).",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp" }
+        ]
+      },
+      {
+        "name": "Azure MCP Server",
+        "category": "Cloud",
+        "summary": "One server for Azure: App Service, AKS, Cosmos DB, Key Vault, Monitor, SQL, Storage, AI Search, Foundry and many more services. The agent can query resources, read logs and metrics, and make changes.",
+        "why": "Diagnosing a deployed .NET app often means jumping between the portal, logs and configuration. The agent can do that legwork and bring back what it found. Version 2.0 is generally available.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft" },
+          { "label": "Runs", "value": "Locally (npm, dnx, Docker or the VS Code extension)" },
+          { "label": "Auth", "value": "Your Azure sign-in (`az login`), limited by Azure RBAC" },
+          { "label": "License", "value": "MIT" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json", "language": "json", "code": "{\n  \"servers\": {\n    \"azure-mcp-server\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@azure/mcp@latest\", \"server\", \"start\"]\n    }\n  }\n}" }
+        ],
+        "caveat": "It can change resources as well as read them. Sign in with an account that has only the roles the task needs, especially near production. Visual Studio 2026 includes it, and VS Code users can install the Azure MCP Server extension instead of editing JSON.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/microsoft/mcp" },
+          { "label": "Server README", "url": "https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/README.md" }
+        ]
+      },
+      {
+        "name": "Azure DevOps MCP Server",
+        "category": "Work items and pipelines",
+        "summary": "Work items, boards, repositories, pull requests, pipelines, wikis and test plans in Azure DevOps. The remote server became generally available in August 2026.",
+        "why": "For teams on Azure DevOps it does what the GitHub server does for GitHub: the agent reads the work item, checks the failing pipeline and links its pull request.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft" },
+          { "label": "Runs", "value": "Remote, or locally with npx" },
+          { "label": "Auth", "value": "Microsoft Entra ID" },
+          { "label": "License", "value": "MIT" }
+        ],
+        "setup": [
+          { "label": ".vscode/mcp.json (remote)", "language": "json", "code": "{\n  \"servers\": {\n    \"ado-remote-mcp\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.dev.azure.com/{organization}\"\n    }\n  }\n}" },
+          { "label": "Local server", "language": "shell", "code": "npx -y @azure-devops/mcp {organization}" }
+        ],
+        "caveat": "The remote server needs an organization backed by Microsoft Entra ID. It works today in VS Code with GitHub Copilot, Visual Studio, Copilot CLI, Microsoft Foundry and Copilot Studio; for Claude Code and Cursor it needs your own Entra app registration, so the local server is the simpler route there. Headers such as `X-MCP-Toolsets` and `X-MCP-Readonly` limit what the remote server exposes.",
+        "links": [
+          { "label": "Repository", "url": "https://github.com/microsoft/azure-devops-mcp" },
+          { "label": "Docs", "url": "https://learn.microsoft.com/azure/devops/mcp-server/remote-mcp-server" }
+        ]
+      },
+      {
+        "name": "SQL MCP Server (Data API builder)",
+        "category": "Database",
+        "summary": "Part of Data API builder 1.7 and later. It exposes the tables, views and stored procedures you configure as MCP tools for reading, creating, updating and deleting records, with the same role-based permissions as Data API builder's REST and GraphQL endpoints.",
+        "why": "The agent gets useful access to your SQL Server, Azure SQL or other supported database without a raw connection string. It cannot write free-form SQL; it can only use the entities and actions you allow.",
+        "facts": [
+          { "label": "Publisher", "value": "Microsoft" },
+          { "label": "Runs", "value": "Locally, through the Data API builder CLI" },
+          { "label": "Auth", "value": "Data API builder roles in your config" }
+        ],
+        "setup": [
+          { "label": "Create a config, expose an entity, start the server", "language": "shell", "code": "dab init --database-type mssql --connection-string \"<your-connection-string>\" --config dab-config.json --host-mode development\ndab add Product --source dbo.Products --permissions \"anonymous:read\"\ndab start   # MCP endpoint at http://localhost:5000/mcp" }
+        ],
+        "caveat": "Started over stdio (`dab start --mcp-stdio`), the server uses the `anonymous` role unless you name one, for example `dab start --mcp-stdio role:reader`. Grant that role only what the agent should touch. Microsoft recommends the latest 2.0 release.",
+        "links": [
+          { "label": "Docs", "url": "https://learn.microsoft.com/azure/data-api-builder/mcp/overview" }
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "title": "Also worth a look",
+        "points": [
+          "The MSBuild binary log MCP server, if you investigate slow or failing builds: the agent reads `.binlog` files and explains errors, warnings and expensive targets.",
+          "Sentry's MCP server, if your apps report to Sentry: the agent can look up an issue, its stack trace and related traces. The remote endpoint is `https://mcp.sentry.dev/mcp`."
+        ]
+      },
+      {
+        "title": "Build your own",
+        "paragraphs": [
+          "If your team needs an agent to reach an internal system, the official MCP C# SDK makes a server a small console app, and the .NET 11 SDK includes a `dotnet new mcpserver` template. Our AI agents and MCP guide puts the best articles on building one in order."
+        ],
+        "sources": [
+          { "label": "AI agents and MCP in .NET: a reading guide", "url": "/guides/ai-agents-mcp/" }
+        ]
+      }
+    ],
+    "furtherReading": [
+      "https://www.roundthecode.com/dotnet-tutorials/add-microsoft-learn-mcp-server-dotnet-claude-code",
+      "https://devblogs.microsoft.com/devops/azure-devops-remote-mcp-server-ga/",
+      "https://devblogs.microsoft.com/azure-sql/introducing-sql-mcp-server/",
+      "https://devblogs.microsoft.com/visualstudio/azure-mcp-server-now-built-in-with-visual-studio-2026-a-new-era-for-agentic-workflows/",
+      "https://devblogs.microsoft.com/dotnet/msbuild-binlog-mcp-server/"
+    ]
+  }
+]

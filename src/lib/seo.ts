@@ -1,6 +1,6 @@
 import { site, socialLinks } from '@/lib/site';
 import legal from '@/content/legal.json';
-import { guideImagePath, linkByUrl, type CuratedLink, type Guide } from '@/lib/content';
+import { guideImagePath, articleImagePath, itemAnchor, linkByUrl, type Article, type CuratedLink, type Guide } from '@/lib/content';
 
 const id = (fragment: string) => new URL(`#${fragment}`, site.canonicalUrl).href;
 
@@ -97,6 +97,47 @@ export function guideStructuredData(guide: Guide) {
           { '@type': 'ListItem', position: 1, name: site.name, item: site.canonicalUrl },
           { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', site.canonicalUrl).href },
           { '@type': 'ListItem', position: 3, name: guide.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+// An article is our own writing: an Article whose main entity is the ranked list of picks.
+// Each pick points at its section on the page and at the project's own site.
+export function articleStructuredData(article: Article) {
+  const url = new URL(`/articles/${article.slug}/`, site.canonicalUrl).href;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', '@id': `${url}#article`,
+        headline: article.title, name: article.seoTitle ?? article.title, url,
+        description: article.description, inLanguage: 'en',
+        datePublished: article.published, dateModified: article.reviewed,
+        author: { '@id': id('organization') }, publisher: { '@id': id('organization') },
+        isPartOf: { '@id': id('website') }, mainEntityOfPage: url,
+        breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@id': `${url}#list` },
+        image: { '@type': 'ImageObject', url: new URL(articleImagePath(article), site.canonicalUrl).href, width: 1200, height: 630 },
+        ...(article.about?.length ? { about: article.about.map(name => ({ '@type': 'Thing', name })), keywords: article.about.join(', ') } : {}),
+      },
+      {
+        '@type': 'ItemList', '@id': `${url}#list`, name: article.title,
+        itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: article.items.length,
+        itemListElement: article.items.map((item, i) => ({
+          '@type': 'ListItem', position: i + 1, name: item.name, url: `${url}#${itemAnchor(item)}`,
+          item: {
+            '@type': 'SoftwareApplication', name: item.name, applicationCategory: 'DeveloperApplication',
+            description: item.summary.replace(/`/g, ''), url: item.links[0].url,
+          },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: site.name, item: site.canonicalUrl },
+          { '@type': 'ListItem', position: 2, name: 'Articles', item: new URL('/articles/', site.canonicalUrl).href },
+          { '@type': 'ListItem', position: 3, name: article.title, item: url },
         ],
       },
     ],
