@@ -105,9 +105,35 @@ for (const guide of JSON.parse(readFileSync('src/content/guides.json', 'utf8')))
   if (!preview) assert(llms.includes(`## Guide: ${guide.title}`), `llms.txt missing guide outline: ${guide.slug}`);
 }
 
+// Articles: own sharing image, article metadata, and an Article graph whose ItemList matches the picks on the page.
+for (const article of JSON.parse(readFileSync('src/content/articles.json', 'utf8'))) {
+  const url = new URL(`/articles/${article.slug}/`, site.canonicalUrl).href;
+  const imagePath = `og/articles/${article.slug}.png`;
+  assert(existsSync(`out/${imagePath}`), `Article sharing image missing: run ASSETS_ONLY=og/ npm run assets`);
+  const articleHtml = readFileSync(`out/articles/${article.slug}/index.html`, 'utf8');
+  const articleMeta = new Map([...articleHtml.matchAll(/<meta\s+[^>]*>/g)].map(([tag]) => [tag.match(/(?:name|property)="([^"]+)"/)?.[1], decode(tag.match(/content="([^"]*)"/)?.[1] ?? '')]));
+  assert.equal(articleMeta.get('og:image'), new URL(imagePath, site.canonicalUrl).href);
+  assert.equal(articleMeta.get('og:type'), 'article');
+  assert.equal(articleMeta.get('article:modified_time'), article.reviewed);
+  assert.equal(articleMeta.get('description'), article.description);
+  assert(article.description.length >= 120 && article.description.length <= 160, `Article description must be 120 to 160 characters: ${article.slug} (is ${article.description.length})`);
+  assert(articleHtml.includes(`<link rel="canonical" href="${url}"/>`), `Article canonical missing: ${article.slug}`);
+  const [articleSchema, ...extra] = [...articleHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  assert(articleSchema && !extra.length, 'Exactly one JSON-LD graph on each article');
+  const node = type => articleSchema['@graph'].find(n => n['@type'] === type);
+  assert.equal(node('Article').url, url);
+  assert.equal(node('Article').publisher['@id'], org['@id']);
+  assert.equal(node('Article').isPartOf['@id'], website['@id']);
+  const items = node('ItemList').itemListElement;
+  assert.equal(items.length, article.items.length);
+  assert(items.every(item => articleHtml.includes(`id="${item.url.split('#')[1]}"`)), 'Every listed pick must have its section on the page');
+  assert.equal(node('BreadcrumbList').itemListElement.at(-1).item, url);
+  if (!preview) assert(llms.includes(`## Article: ${article.title}`), `llms.txt missing article outline: ${article.slug}`);
+}
+
 // Search snippets: Bing Webmaster Tools flagged short descriptions on /sponsor/ and topic pages
 // (December 2026), so these pages carry a full 120 to 160 character description.
-const snippetPages = ['sponsor', ...readdirSync('out/links', { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `links/${e.name}`)];
+const snippetPages = ['sponsor', 'articles', ...readdirSync('out/links', { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `links/${e.name}`)];
 for (const page of snippetPages) {
   const pageHtml = readFileSync(`out/${page}/index.html`, 'utf8');
   const description = decode(pageHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? '');

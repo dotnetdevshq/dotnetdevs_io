@@ -1,5 +1,5 @@
 import { site, socialLinks, isIndexable } from '@/lib/site';
-import { issues, issueUrl, topics, activeTopics, guides, linkByUrl, type CuratedLink } from '@/lib/content';
+import { issues, issueUrl, topics, activeTopics, guides, articles, itemAnchor, linkByUrl, type CuratedLink } from '@/lib/content';
 
 export const dynamic = 'force-static';
 
@@ -17,6 +17,8 @@ export function GET() {
     `- [Link library](${page('/links/')}): Curated articles and releases featured in ${site.newsletter.title}, with author credit.`,
     ...activeTopics.map(topic => `- [${topics[topic].label} links](${page(`/links/${topic}/`)}): ${topics[topic].description}`),
     ...guides.map(guide => `- [${guide.title}](${page(`/guides/${guide.slug}/`)}): ${guide.description}`),
+    `- [Articles](${page('/articles/')}): Our own write-ups with checked licenses, versions and setup steps.`,
+    ...articles.map(article => `- [${article.title}](${page(`/articles/${article.slug}/`)}): ${article.description}`),
     `- [Posts](${page('/posts/')}): Visual explainers from our social channels, with links to the original articles.`,
     `- [Sponsor](${page('/sponsor/')}): Audience figures and sponsorship options.`,
     `- [About](${page('/about/')}): Who runs the site, how articles are chosen and credited, and how sponsored content is labeled.`,
@@ -36,6 +38,15 @@ export function GET() {
           .map(link => `- [${link.title}](${link.url})${link.author ? ` by ${link.author}` : ''}`),
         '',
       ]),
+    ]),
+    // Each article's picks, in order, so answer engines can cite the right section and project.
+    ...articles.flatMap(article => [
+      `## Article: ${article.title}`,
+      '',
+      `${article.intro.join(' ').replace(/`/g, '')} Reviewed ${article.reviewedLabel}. Full article: ${page(`/articles/${article.slug}/`)}`,
+      '',
+      ...article.items.map((item, i) => `${i + 1}. [${item.name}](${page(`/articles/${article.slug}/`)}#${itemAnchor(item)}) (${item.category}): ${item.summary.replace(/`/g, '')} Project: ${item.links[0].url}`),
+      '',
     ]),
     '## Newsletter',
     `- [${site.newsletter.title}](${site.newsletter.url}): ${site.newsletter.description}`,
