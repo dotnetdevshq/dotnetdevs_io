@@ -6,9 +6,11 @@ type PageMetaOptions = {
   image?: { path: string; alt: string };
   // Pages with a real review date are shared as articles with that modified time.
   modified?: string;
-  // Original articles also carry a publish date, an author and topic tags.
+  // First publication date, shared as article:published_time alongside the modified time.
   published?: string;
+  // Author profile URLs, shared as article:author.
   authors?: string[];
+  // Topic tags, shared as article:tag.
   tags?: string[];
 };
 
@@ -22,10 +24,7 @@ export function pageMetadata(path: string, title: string, description: string, o
   };
   const fullTitle = `${title} | ${site.name}`;
   const openGraph = options.modified
-    ? { type: 'article' as const, modifiedTime: options.modified,
-        ...(options.published ? { publishedTime: options.published } : {}),
-        ...(options.authors?.length ? { authors: options.authors } : {}),
-        ...(options.tags?.length ? { tags: options.tags } : {}) }
+    ? { type: 'article' as const, ...(options.published && { publishedTime: options.published }), modifiedTime: options.modified, ...(options.authors && { authors: options.authors }), ...(options.tags?.length ? { tags: options.tags } : {}) }
     : { type: 'website' as const };
   return {
     title: fullTitle, description,

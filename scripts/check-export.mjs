@@ -16,7 +16,7 @@ for (const file of ['404.html', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'log
 for (const route of ['jobs', 'creators', 'blog', 'tools', 'roadmaps']) assert(!existsSync(`out/${route}`), `Prototype route exported: ${route}`);
 const png = readFileSync('out/social-card.png');
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
-for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'posts', 'about', 'privacy', 'terms']) {
+for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'articles', 'about', 'privacy', 'terms']) {
   assert(existsSync(`out/${route}/index.html`), `Missing page: /${route}/`);
   const page = readFileSync(`out/${route}/index.html`, 'utf8');
   assert(page.includes(`rel="canonical" href="${new URL(`/${route}/`, config.canonicalUrl).href}"`), `/${route}/ canonical missing`);
@@ -37,10 +37,20 @@ for (const guide of guides) {
     assert(page.includes(`href="${escape(url)}"`), `Guide ${guide.slug} page missing ${url}`);
   }
 }
-const posts = JSON.parse(readFileSync('src/content/posts.json', 'utf8'));
-const postsPage = readFileSync('out/posts/index.html', 'utf8');
-for (const post of posts) {
-  assert(existsSync(`out${post.image}`), `Missing post image ${post.image}`);
-  assert(postsPage.includes(`href="${escape(post.source.url)}"`), `Posts page missing source for ${post.slug}`);
+assert(!existsSync('out/posts'), 'The posts page was removed; nothing should be exported under /posts/');
+const articles = JSON.parse(readFileSync('src/content/articles.json', 'utf8'));
+const articleIndex = readFileSync('out/articles/index.html', 'utf8');
+for (const article of articles) {
+  assert(articleIndex.includes(`href="/articles/${article.slug}/"`), `Articles index missing ${article.slug}`);
+  const page = readFileSync(`out/articles/${article.slug}/index.html`, 'utf8');
+  assert.equal([...page.matchAll(/<h1\b/g)].length, 1, `Article ${article.slug} needs one h1`);
+  for (const item of article.items) {
+    assert(item.links.length > 0, `Article ${article.slug}: ${item.name} needs a project link`);
+    for (const link of item.links) assert(page.includes(`href="${escape(link.url)}"`), `Article ${article.slug} page missing ${link.url}`);
+  }
+  for (const url of article.furtherReading) {
+    assert(linkUrls.has(url), `Article ${article.slug} further reading is missing from links.json: ${url}`);
+    assert(page.includes(`href="${escape(url)}"`), `Article ${article.slug} page missing ${url}`);
+  }
 }
 console.log('Export verified: static links, metadata, 1200×630 sharing image, assets, and no prototype or preview content.');

@@ -3,7 +3,8 @@ import linksData from '@/content/links.json';
 import mediaKitData from '@/content/media-kit.json';
 import guidesData from '@/content/guides.json';
 import writtenGuidesData from '@/content/written-guides.json';
-import postsData from '@/content/posts.json';
+import articlesData from '@/content/articles.json';
+import authorsData from '@/content/authors.json';
 import { site } from '@/lib/site';
 
 export type Issue = { number: number; date: string; slug: string; tags: string[]; summary?: string };
@@ -12,20 +13,35 @@ export type CuratedLink = {
 };
 
 // Editorial topics for the link library. The key is the URL slug under /links/.
-export const topics: Record<string, { label: string; description: string }> = {
-  releases: { label: '.NET releases', description: 'Previews, release candidates, servicing updates and what changed in each.' },
-  csharp: { label: 'C#', description: 'Language features, new syntax and practical C# techniques.' },
-  'aspnet-core': { label: 'ASP.NET Core', description: 'Web APIs, Blazor, middleware, authentication and hosting.' },
-  data: { label: 'Data & EF Core', description: 'EF Core, SQL, concurrency and working with data in .NET.' },
-  aspire: { label: 'Aspire', description: 'Building, running and deploying distributed apps with Aspire.' },
-  ai: { label: 'AI, agents & MCP', description: 'Building AI features, agents and MCP servers with .NET.' },
-  tooling: { label: 'Tooling', description: 'Visual Studio, VS Code, the .NET CLI, NuGet and developer workflow.' },
-  testing: { label: 'Testing', description: 'MSTest, xUnit, test strategy and testing what you ship.' },
-  architecture: { label: 'Architecture', description: 'Design patterns, domain modelling and code quality.' },
-  performance: { label: 'Performance', description: 'Runtime performance, Native AOT and trimming.' },
-  security: { label: 'Security', description: 'Authentication, tokens, supply chain and security updates.' },
-  observability: { label: 'Observability', description: 'Logging, tracing, metrics and diagnostics for .NET apps.' },
-  clients: { label: 'MAUI & desktop', description: 'Cross-platform and Windows client apps with .NET MAUI, WinUI and WinForms.' },
+// `description` is the short blurb shown on the page and in llms.txt; `metaDescription` is the
+// search snippet (120 to 160 characters, checked by scripts/check-seo.mjs).
+export const topics: Record<string, { label: string; description: string; metaDescription: string }> = {
+  releases: { label: '.NET releases', description: 'Previews, release candidates, servicing updates and what changed in each.',
+    metaDescription: 'Every .NET preview, release candidate and servicing update featured in The .NET Insider, with links to what changed and the articles that explain it.' },
+  csharp: { label: 'C#', description: 'Language features, new syntax and practical C# techniques.',
+    metaDescription: 'Curated C# articles from The .NET Insider: new language features and syntax, plus practical techniques and examples you can apply in everyday .NET code.' },
+  'aspnet-core': { label: 'ASP.NET Core', description: 'Web APIs, Blazor, middleware, authentication and hosting.',
+    metaDescription: 'Curated ASP.NET Core articles from The .NET Insider covering web APIs, Blazor, middleware, authentication and hosting, picked for working .NET developers.' },
+  data: { label: 'Data & EF Core', description: 'EF Core, SQL, concurrency and working with data in .NET.',
+    metaDescription: 'Curated EF Core and data articles from The .NET Insider covering EF Core features, SQL, queries, concurrency and practical ways to work with data in .NET.' },
+  aspire: { label: 'Aspire', description: 'Building, running and deploying distributed apps with Aspire.',
+    metaDescription: 'Curated Aspire articles from The .NET Insider on building, running and deploying distributed .NET apps, from local development to the cloud.' },
+  ai: { label: 'AI, agents & MCP', description: 'Building AI features, agents and MCP servers with .NET.',
+    metaDescription: 'Curated articles on building AI features with .NET: agents, MCP servers, Microsoft Agent Framework and Microsoft.Extensions.AI, from The .NET Insider.' },
+  tooling: { label: 'Tooling', description: 'Visual Studio, VS Code, the .NET CLI, NuGet and developer workflow.',
+    metaDescription: 'Curated tooling articles from The .NET Insider covering Visual Studio, VS Code, the .NET CLI, NuGet and the workflows that help .NET developers ship.' },
+  testing: { label: 'Testing', description: 'MSTest, xUnit, test strategy and testing what you ship.',
+    metaDescription: 'Curated testing articles from The .NET Insider: MSTest, xUnit, test strategy and practical ways to test the .NET code you ship with confidence.' },
+  architecture: { label: 'Architecture', description: 'Design patterns, domain modelling and code quality.',
+    metaDescription: 'Curated architecture articles from The .NET Insider on design patterns, domain modelling, clean code and keeping .NET codebases maintainable.' },
+  performance: { label: 'Performance', description: 'Runtime performance, Native AOT and trimming.',
+    metaDescription: 'Curated .NET performance articles from The .NET Insider: runtime improvements, benchmarks, memory allocations, Native AOT and ways to make apps faster.' },
+  security: { label: 'Security', description: 'Authentication, tokens, supply chain and security updates.',
+    metaDescription: 'Curated security articles from The .NET Insider covering authentication, tokens, supply chain risks and the security updates .NET developers should know.' },
+  observability: { label: 'Observability', description: 'Logging, tracing, metrics and diagnostics for .NET apps.',
+    metaDescription: 'Curated observability articles from The .NET Insider on logging, tracing, metrics, OpenTelemetry and diagnostics for .NET apps in production.' },
+  clients: { label: 'MAUI & desktop', description: 'Cross-platform and Windows client apps with .NET MAUI, WinUI and WinForms.',
+    metaDescription: 'Curated .NET MAUI and desktop articles from The .NET Insider covering cross-platform and Windows client apps built with .NET MAUI, WinUI and WinForms.' },
 };
 
 export const issues: Issue[] = [...issuesData].sort((a, b) => b.number - a.number);
@@ -96,9 +112,32 @@ export const writtenGuideWordCount = (guide: WrittenGuide) =>
     .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter(Boolean).length;
 export const writtenGuideReadingMinutes = (guide: WrittenGuide) => Math.max(1, Math.round(writtenGuideWordCount(guide) / 230));
 
-export type Post = {
-  slug: string; title: string; image: string; imageAlt: string; topics: string[];
-  source: { title: string; url: string; author: string; published: string };
-  summary: string; caveats?: string;
+// Articles are our own editorial pieces: a ranked list of picks, each with verified facts,
+// setup code and links to the project. Text may mark inline code with backticks.
+export type ArticleLinkRef = { label: string; url: string };
+export type ArticleSetup = { label: string; language: 'shell' | 'csharp' | 'json'; code: string };
+export type ArticleItem = {
+  name: string; category: string; summary: string; why: string;
+  facts: { label: string; value: string }[]; setup: ArticleSetup[];
+  caveat?: string; links: ArticleLinkRef[];
 };
-export const posts: Post[] = postsData;
+export type ArticleNote = { title: string; paragraphs?: string[]; points?: string[]; sources?: ArticleLinkRef[] };
+export type Article = {
+  slug: string; title: string; seoTitle?: string; description: string; about?: string[];
+  author: string; published: string; reviewed: string; reviewedLabel: string; intro: string[];
+  method: { title: string; points: string[] }; items: ArticleItem[]; notes: ArticleNote[];
+  furtherReading: string[];
+};
+export const articles: Article[] = articlesData as Article[];
+// Article authors. `url` is the author's own site (the byline links to it); `bio` and `profiles` feed schema.org.
+export type Author = { id: string; name: string; jobTitle: string; bio: string; url: string; profiles: ArticleLinkRef[] };
+export const authors: Author[] = authorsData;
+export const articleAuthor = (article: Article): Author => {
+  const author = authors.find(a => a.id === article.author);
+  if (!author) throw new Error(`Unknown author "${article.author}" on article ${article.slug}`);
+  return author;
+};
+export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
+export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.
+export const articleImagePath = (article: Article) => `/og/articles/${article.slug}.png`;

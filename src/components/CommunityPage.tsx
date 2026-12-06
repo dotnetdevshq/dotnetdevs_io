@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiteChrome } from './SiteChrome';
 import { site, socialLinks, isDesignPreview, validDestination, externalProps } from '@/lib/site';
-import { issues, latestIssue, links, issueUrl, formatDate, guides, posts, topics, activeTopics, linksForTopic, sourceName, mediaKit } from '@/lib/content';
+import { issues, latestIssue, links, issueUrl, formatDate, guides, articles, topics, activeTopics, linksForTopic, sourceName, mediaKit } from '@/lib/content';
 
 // "141,445" -> "141K+". Rounded down so the figure never overstates the dated snapshot.
 function compact(value: string) {
@@ -17,7 +17,6 @@ export function CommunityPage() {
   const topicTiles = [...activeTopics].sort((a, b) => linksForTopic(b).length - linksForTopic(a).length).slice(0, 12);
   const linkedIn = mediaKit.audience.find(stat => stat.label.startsWith('LinkedIn page'));
   const guide = guides[0];
-  const post = posts[0];
 
   return <SiteChrome current="home">
     <section className="hero" aria-labelledby="page-title">
@@ -72,22 +71,31 @@ export function CommunityPage() {
         </ul>
       </section>
 
-      {(guide || post) && <section className="home-section split-row" aria-label="Guides and posts">
-        {guide && <Link className="guide-card" href={`/guides/${guide.slug}/`}>
+      {articles.length > 0 && <section className="home-section" aria-labelledby="articles-title">
+        <div className="section-heading">
+          <h2 id="articles-title">Latest articles</h2>
+          <Link className="section-link" href="/articles/">All articles<ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
+        <ul className="article-cards">
+          {articles.slice(0, 2).map(article => <li key={article.slug}>
+            <Link className="guide-card" href={`/articles/${article.slug}/`}>
+              <span className="kicker">Article · {article.items.length} picks</span>
+              <span className="guide-card-title">{article.title}</span>
+              <ol>{article.items.slice(0, 3).map(item => <li key={item.name}>{item.name}</li>)}</ol>
+              <span className="card-action">Read the article<ArrowRight size={16} aria-hidden="true" /></span>
+            </Link>
+          </li>)}
+        </ul>
+      </section>}
+
+      {guide && <section className="home-section split-row" aria-label="Featured guide">
+        <Link className="guide-card" href={`/guides/${guide.slug}/`}>
           <span className="kicker">Guide · {guide.sections.length} steps · {guide.sections.reduce((n, s) => n + s.links.length, 0)} articles</span>
           <span className="guide-card-title">{guide.title}</span>
           <span className="muted">{guide.description}</span>
           <ol>{guide.sections.slice(0, 3).map(section => <li key={section.title}>{section.title}</li>)}</ol>
           <span className="card-action">Start the guide<ArrowRight size={16} aria-hidden="true" /></span>
-        </Link>}
-        {post && <Link className="post-teaser" href={`/posts/#${post.slug}`}>
-          <Image src={post.image} alt="" width={1080} height={1350} unoptimized />
-          <span className="post-teaser-body">
-            <span className="kicker kicker-muted">Latest post</span>
-            <span className="post-teaser-title">{post.title}</span>
-            <span className="muted small">Based on {post.source.author}, {sourceName(post.source.url)}</span>
-          </span>
-        </Link>}
+        </Link>
       </section>}
 
       {socials.length > 0 && <section className="home-section follow-panel" aria-labelledby="follow-title">

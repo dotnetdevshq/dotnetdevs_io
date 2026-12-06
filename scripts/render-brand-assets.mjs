@@ -67,6 +67,20 @@ for (const guide of writtenGuides) {
     </div>`];
   }
 }
+// One sharing card per article: title on the left, the ranked picks on the right.
+const articles = JSON.parse(readFileSync('src/content/articles.json', 'utf8'));
+for (const article of articles) {
+  const picks = article.items.map((item, i) => `<li style="display:flex;align-items:center;gap:14px"><span style="flex:none;width:30px;height:30px;border-radius:50%;background:#6341b5;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${i + 1}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escape(item.name)}</span></li>`).join('');
+  pages[`og/articles/${article.slug}.png`] = [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;display:flex;gap:48px;font-family:${font};color:#272331;background:#faf9f6 radial-gradient(ellipse at 15% 0%,#e9dffa 0%,rgba(250,249,246,0) 60%)">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-size:30px;font-weight:700;letter-spacing:-0.5px">${site.brand}</span></div>
+      <div><div style="font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6341b5">Article · ${article.items.length} picks · ${article.reviewedLabel}</div>
+      <div style="margin-top:18px;font-size:62px;font-weight:750;letter-spacing:-2.2px;line-height:1.06">${escape(article.title).replace(/-/g, '‑')}</div></div>
+      <div></div>
+    </div>
+    <ol style="flex:none;width:400px;margin:0;padding:28px 30px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:11px;border-radius:28px;background:#fff;border:1px solid #e6e1ee;box-shadow:0 20px 50px rgba(60,40,110,.08);font-size:20px;font-weight:600;line-height:1.2">${picks}</ol>
+  </div>`];
+}
 const only = process.env.ASSETS_ONLY;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 for (const [name, [width, height, body]] of Object.entries(pages)) {

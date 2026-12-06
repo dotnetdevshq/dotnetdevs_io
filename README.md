@@ -50,7 +50,7 @@ External destinations consistently open in the same tab. Cards are single links,
 | `/links/` and `/links/<topic>/` | `src/content/links.json`; topics are defined in `src/lib/content.ts` |
 | `/guides/` and `/guides/<slug>/` | `src/content/guides.json`; each section lists URLs that must exist in `links.json` |
 | `/guides/<slug>/` (written guides) | `src/content/written-guides.json`; original how-tos made of structured blocks, with their sources |
-| `/posts/` | `src/content/posts.json`; card images live in `public/posts/` |
+| `/articles/` and `/articles/<slug>/` | `src/content/articles.json`; further reading URLs must exist in `links.json` |
 | `/sponsor/` | `src/content/media-kit.json`; contact from `site.json` |
 
 Topic pages are generated only for topics that have at least one link. Everything is static; no client-side data fetching.
@@ -61,11 +61,11 @@ Topic pages are generated only for topics that have at least one link. Everythin
 2. Add each featured article to `src/content/links.json`: `title`, original `url`, `author` (or `null` if unknown; never guess), `issue`, one or more `topics` keys, and an optional `note`. Notes are dotnetdevs.io commentary and are labelled as such on the page. Leave out sponsor and ad placements.
 3. Run `npm run build`. The export check fails if any issue or link is missing from the generated pages.
 
-## Guides and posts
+## Guides and articles
 
 - A guide is an ordered reading path. Add one to `guides.json` with sections of library URLs; the build fails if a URL is not in `links.json`. Update `reviewed` / `reviewedLabel` whenever you revisit it.
 - A written guide is an original how-to in `written-guides.json`: sections of blocks (`p`, `ul`, `ol`, `checklist`, `table`) whose text supports `**bold**`, `` `code` `` and `[links](url)`. List every source it relies on in `sources`; the build checks that each one is linked on the page. Update `reviewed` / `reviewedLabel` when you revise it, and re-render its images (the 1200 × 630 share card plus `-4x3` and `-1x1` versions for search) with `ASSETS_ONLY=og/ npm run assets`. Each written guide also needs `takeaways` (shown first and in llms.txt) and an `imageAlt`.
-- A post is a social card. Add the exported image to `public/posts/`, then an entry to `posts.json` with the source article, author and publish date. Write the summary only after reading the source article, and keep it clearly yours.
+- An article is our own write-up in `articles.json`. Check every license, version and command against the project's own sources, set `published`, `reviewed` and `reviewedLabel`, and render its sharing card with `ASSETS_ONLY=og/articles/ npm run assets`.
 
 ## Sponsor page figures
 
@@ -73,7 +73,7 @@ Topic pages are generated only for topics that have at least one link. Everythin
 
 ## Design and assets
 
-`src/app/globals.css` holds design direction A (October 2026): warm neutral ground, violet accent, white cards, with every color as a token redefined for dark mode. `SiteChrome.tsx` is the shared header (Newsletter, Library, Guides, Posts, Subscribe; a no-JavaScript `<details>` menu on phones) and footer (which carries Sponsor). `CommunityPage.tsx` is the homepage, `LinkLibrary.tsx` the library, and `LibrarySearch.tsx` the in-browser search; without JavaScript the full list still renders and older issues sit in a `<details>` block. `LogoMark.tsx` is the `<·>` mark.
+`src/app/globals.css` holds design direction A (October 2026): warm neutral ground, violet accent, white cards, with every color as a token redefined for dark mode. `SiteChrome.tsx` is the shared header (Newsletter, Library, Guides, Articles, Subscribe; a no-JavaScript `<details>` menu on phones) and footer (which carries Sponsor). `CommunityPage.tsx` is the homepage, `LinkLibrary.tsx` the library, and `LibrarySearch.tsx` the in-browser search; without JavaScript the full list still renders and older issues sit in a `<details>` block. `LogoMark.tsx` is the `<·>` mark.
 
 Light and dark palettes follow the visitor's system preference by default. The moon/sun button in the header saves an explicit choice in local storage. `ThemeToggle.tsx` handles that control; `src/lib/theme.ts` applies saved choices before paint. Without JavaScript, the page still follows the system theme and all destination links work. Clear the `dotnetdevs-theme` local-storage entry to resume automatic system preference after an override.
 

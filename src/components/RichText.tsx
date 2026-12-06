@@ -29,3 +29,9 @@ export function Block({ block }: { block: WrittenBlock }) {
     <tbody>{block.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{inline(cell)}</td>)}</tr>)}</tbody>
   </table></div>;
 }
+
+// Articles: `backticks` mark inline code. Nothing else is interpreted,
+// so content files cannot inject markup.
+export function RichText({ text }: { text: string }) {
+  return <>{text.split('`').map((part, i) => i % 2 === 1 ? <code key={i}>{part}</code> : part)}</>;
+}
