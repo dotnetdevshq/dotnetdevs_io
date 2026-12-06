@@ -19,7 +19,6 @@ export function GET() {
     ...guides.map(guide => `- [${guide.title}](${page(`/guides/${guide.slug}/`)}): ${guide.description}`),
     `- [Articles](${page('/articles/')}): Our own write-ups with checked licenses, versions and setup steps.`,
     ...articles.map(article => `- [${article.title}](${page(`/articles/${article.slug}/`)}): ${article.description}`),
-    `- [Posts](${page('/posts/')}): Visual explainers from our social channels, with links to the original articles.`,
     `- [Sponsor](${page('/sponsor/')}): Audience figures and sponsorship options.`,
     `- [About](${page('/about/')}): Who runs the site, how articles are chosen and credited, and how sponsored content is labeled.`,
     `- [Privacy and cookies](${page('/privacy/')}): What personal data the site uses and why.`,

@@ -2,7 +2,6 @@ import issuesData from '@/content/issues.json';
 import linksData from '@/content/links.json';
 import mediaKitData from '@/content/media-kit.json';
 import guidesData from '@/content/guides.json';
-import postsData from '@/content/posts.json';
 import articlesData from '@/content/articles.json';
 import { site } from '@/lib/site';
 
@@ -80,13 +79,6 @@ export const guideBySlug = (slug: string) => guides.find(guide => guide.slug ===
 export const linkByUrl = (url: string) => links.find(link => link.url === url);
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per guide.
 export const guideImagePath = (guide: Guide) => `/og/guides/${guide.slug}.png`;
-
-export type Post = {
-  slug: string; title: string; image: string; imageAlt: string; topics: string[];
-  source: { title: string; url: string; author: string; published: string };
-  summary: string; caveats?: string;
-};
-export const posts: Post[] = postsData;
 
 // Articles are our own editorial pieces: a ranked list of picks, each with verified facts,
 // setup code and links to the project. Text may mark inline code with backticks.

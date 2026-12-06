@@ -10,7 +10,6 @@ export const navigation = [
   { href: '/links/', label: 'Library' },
   { href: '/guides/', label: 'Guides' },
   { href: '/articles/', label: 'Articles' },
-  { href: '/posts/', label: 'Posts' },
 ] as const;
 
 export const legal = [

@@ -31,7 +31,7 @@ export default function AboutPage() {
           <li><Link href="/newsletter/">{site.newsletter.title}</Link>: a roundup of .NET news, practical articles and developer tools, with {issues.length} issues since {formatDate(first.date)}.</li>
           <li><Link href="/links/">The library</Link>: {links.length} articles featured in the newsletter, organized by topic and credited to their authors.</li>
           <li><Link href="/guides/">Reading guides</Link>: {guides.length} step-by-step reading orders through a single topic.</li>
-          <li><Link href="/posts/">Posts</Link>: visual explainers from our social channels, each linked to the original article.</li>
+          <li><Link href="/articles/">Articles</Link>: our own write-ups, with licenses, versions and setup steps checked against official sources.</li>
         </ul>
 
         <h2 id="editorial">Editorial and sponsorship policy</h2>

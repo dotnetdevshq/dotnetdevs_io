@@ -16,7 +16,7 @@ for (const file of ['404.html', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'log
 for (const route of ['jobs', 'creators', 'blog', 'tools', 'roadmaps']) assert(!existsSync(`out/${route}`), `Prototype route exported: ${route}`);
 const png = readFileSync('out/social-card.png');
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
-for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'articles', 'posts', 'about', 'privacy', 'terms']) {
+for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'articles', 'about', 'privacy', 'terms']) {
   assert(existsSync(`out/${route}/index.html`), `Missing page: /${route}/`);
   const page = readFileSync(`out/${route}/index.html`, 'utf8');
   assert(page.includes(`rel="canonical" href="${new URL(`/${route}/`, config.canonicalUrl).href}"`), `/${route}/ canonical missing`);
@@ -37,12 +37,7 @@ for (const guide of guides) {
     assert(page.includes(`href="${escape(url)}"`), `Guide ${guide.slug} page missing ${url}`);
   }
 }
-const posts = JSON.parse(readFileSync('src/content/posts.json', 'utf8'));
-const postsPage = readFileSync('out/posts/index.html', 'utf8');
-for (const post of posts) {
-  assert(existsSync(`out${post.image}`), `Missing post image ${post.image}`);
-  assert(postsPage.includes(`href="${escape(post.source.url)}"`), `Posts page missing source for ${post.slug}`);
-}
+assert(!existsSync('out/posts'), 'The posts page was removed; nothing should be exported under /posts/');
 const articles = JSON.parse(readFileSync('src/content/articles.json', 'utf8'));
 const articleIndex = readFileSync('out/articles/index.html', 'utf8');
 for (const article of articles) {
