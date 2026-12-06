@@ -8,7 +8,7 @@ import { RichText } from '@/components/RichText';
 import { pageMetadata } from '@/lib/page-meta';
 import { site, externalProps } from '@/lib/site';
 import { articleStructuredData, serializeJsonLd } from '@/lib/seo';
-import { articles, articleBySlug, articleImagePath, itemAnchor, formatDate, linkByUrl, type ArticleLinkRef, type CuratedLink } from '@/lib/content';
+import { articles, articleBySlug, articleAuthor, articleImagePath, itemAnchor, formatDate, linkByUrl, type ArticleLinkRef, type CuratedLink } from '@/lib/content';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
   return pageMetadata(`/articles/${article.slug}/`, article.seoTitle ?? article.title, article.description, {
     image: { path: articleImagePath(article), alt: `${article.title}: an article from ${site.name}` },
-    modified: article.reviewed,
+    published: article.published, modified: article.reviewed, authors: [articleAuthor(article).url],
   });
 }
 
@@ -35,6 +35,7 @@ function RefLink({ link }: { link: ArticleLinkRef }) {
 export default async function ArticlePage({ params }: Props) {
   const article = articleBySlug((await params).slug);
   if (!article) notFound();
+  const author = articleAuthor(article);
   const reading = article.furtherReading.map(linkByUrl).filter((l): l is CuratedLink => !!l);
   return <SiteChrome current="/articles/">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleStructuredData(article)) }} />
@@ -43,6 +44,7 @@ export default async function ArticlePage({ params }: Props) {
       <section className="guide-hero" aria-labelledby="page-title">
         <p className="kicker">Article · {article.items.length} picks · Published <time dateTime={article.published}>{formatDate(article.published)}</time></p>
         <h1 id="page-title">{article.title}</h1>
+        <p className="byline">By <a href={author.url} {...externalProps(author.url)} rel="author noopener">{author.name}</a><span className="muted">, {author.jobTitle}</span></p>
         {article.intro.map((paragraph, i) => <p key={i} className="lead"><RichText text={paragraph} /></p>)}
       </section>
 

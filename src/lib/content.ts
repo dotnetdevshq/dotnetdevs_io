@@ -2,8 +2,8 @@ import issuesData from '@/content/issues.json';
 import linksData from '@/content/links.json';
 import mediaKitData from '@/content/media-kit.json';
 import guidesData from '@/content/guides.json';
-import postsData from '@/content/posts.json';
 import articlesData from '@/content/articles.json';
+import authorsData from '@/content/authors.json';
 import { site } from '@/lib/site';
 
 export type Issue = { number: number; date: string; slug: string; tags: string[]; summary?: string };
@@ -81,13 +81,6 @@ export const linkByUrl = (url: string) => links.find(link => link.url === url);
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per guide.
 export const guideImagePath = (guide: Guide) => `/og/guides/${guide.slug}.png`;
 
-export type Post = {
-  slug: string; title: string; image: string; imageAlt: string; topics: string[];
-  source: { title: string; url: string; author: string; published: string };
-  summary: string; caveats?: string;
-};
-export const posts: Post[] = postsData;
-
 // Articles are our own editorial pieces: a ranked list of picks, each with verified facts,
 // setup code and links to the project. Text may mark inline code with backticks.
 export type ArticleLinkRef = { label: string; url: string };
@@ -100,11 +93,19 @@ export type ArticleItem = {
 export type ArticleNote = { title: string; paragraphs?: string[]; points?: string[]; sources?: ArticleLinkRef[] };
 export type Article = {
   slug: string; title: string; seoTitle?: string; description: string; about?: string[];
-  published: string; reviewed: string; reviewedLabel: string; intro: string[];
+  author: string; published: string; reviewed: string; reviewedLabel: string; intro: string[];
   method: { title: string; points: string[] }; items: ArticleItem[]; notes: ArticleNote[];
   furtherReading: string[];
 };
 export const articles: Article[] = articlesData as Article[];
+// Article authors. `url` is the author's own site (the byline links to it); `bio` and `profiles` feed schema.org.
+export type Author = { id: string; name: string; jobTitle: string; bio: string; url: string; profiles: ArticleLinkRef[] };
+export const authors: Author[] = authorsData;
+export const articleAuthor = (article: Article): Author => {
+  const author = authors.find(a => a.id === article.author);
+  if (!author) throw new Error(`Unknown author "${article.author}" on article ${article.slug}`);
+  return author;
+};
 export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
 export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.
