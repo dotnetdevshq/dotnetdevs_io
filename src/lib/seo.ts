@@ -1,6 +1,6 @@
 import { site, socialLinks } from '@/lib/site';
 import legal from '@/content/legal.json';
-import { guideImagePath, articleImagePath, articleAuthor, itemAnchor, linkByUrl, writtenGuideImages, writtenGuideWordCount, writtenGuideReadingMinutes, type Article, type Author, type CuratedLink, type Guide, type WrittenGuide } from '@/lib/content';
+import { guideImagePath, articleImagePath, articleAuthor, writtenGuideAuthor, itemAnchor, linkByUrl, writtenGuideImages, writtenGuideWordCount, writtenGuideReadingMinutes, type Article, type Author, type CuratedLink, type Guide, type WrittenGuide } from '@/lib/content';
 
 const id = (fragment: string) => new URL(`#${fragment}`, site.canonicalUrl).href;
 
@@ -151,7 +151,7 @@ export function articleStructuredData(article: Article) {
   };
 }
 
-// A written guide is an original article by the site owner: an Article with a real author,
+// A written guide is an original how-to: an Article with its author from authors.json,
 // published and modified dates, and the sources it cites. It refers back to the homepage graph by @id.
 export function writtenGuideStructuredData(guide: WrittenGuide) {
   const url = new URL(`/guides/${guide.slug}/`, site.canonicalUrl).href;
@@ -163,7 +163,7 @@ export function writtenGuideStructuredData(guide: WrittenGuide) {
         headline: guide.title, name: guide.seoTitle ?? guide.title, url, mainEntityOfPage: url,
         description: guide.description, abstract: guide.intro, inLanguage: 'en',
         datePublished: guide.published, dateModified: guide.reviewed,
-        author: { '@type': 'Person', '@id': id('founder'), name: legal.owner, url: new URL('/about/', site.canonicalUrl).href },
+        author: personNode(writtenGuideAuthor(guide)),
         isPartOf: { '@id': id('website') }, publisher: { '@id': id('organization') },
         breadcrumb: { '@id': `${url}#breadcrumb` },
         image: writtenGuideImages(guide).map(image => ({ '@type': 'ImageObject', url: new URL(image.path, site.canonicalUrl).href, width: image.width, height: image.height, caption: guide.imageAlt })),

@@ -91,7 +91,7 @@ export type WrittenSection = { id: string; title: string; blocks: WrittenBlock[]
 export type WrittenSource = { title: string; url: string; publisher: string; note: string | null };
 export type WrittenGuide = {
   slug: string; title: string; seoTitle?: string; description: string; about?: string[];
-  published: string; reviewed: string; reviewedLabel: string; intro: string; imageAlt: string;
+  author: string; published: string; reviewed: string; reviewedLabel: string; intro: string; imageAlt: string;
   takeaways: string[]; sections: WrittenSection[]; sources: WrittenSource[];
 };
 export const writtenGuides = writtenGuidesData as unknown as WrittenGuide[];
@@ -132,11 +132,14 @@ export const articles: Article[] = articlesData as Article[];
 // Article authors. `url` is the author's own site (the byline links to it); `bio` and `profiles` feed schema.org.
 export type Author = { id: string; name: string; jobTitle: string; bio: string; url: string; profiles: ArticleLinkRef[] };
 export const authors: Author[] = authorsData;
-export const articleAuthor = (article: Article): Author => {
-  const author = authors.find(a => a.id === article.author);
-  if (!author) throw new Error(`Unknown author "${article.author}" on article ${article.slug}`);
+// Articles and written guides name their author by id in authors.json.
+const authorById = (id: string, where: string): Author => {
+  const author = authors.find(a => a.id === id);
+  if (!author) throw new Error(`Unknown author "${id}" on ${where}`);
   return author;
 };
+export const articleAuthor = (article: Article): Author => authorById(article.author, `article ${article.slug}`);
+export const writtenGuideAuthor = (guide: WrittenGuide): Author => authorById(guide.author, `written guide ${guide.slug}`);
 export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
 export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.

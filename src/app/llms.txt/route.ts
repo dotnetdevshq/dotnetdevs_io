@@ -1,6 +1,5 @@
 import { site, socialLinks, isIndexable } from '@/lib/site';
-import legal from '@/content/legal.json';
-import { issues, issueUrl, topics, activeTopics, guides, writtenGuides, articles, itemAnchor, linkByUrl, type CuratedLink } from '@/lib/content';
+import { issues, issueUrl, topics, activeTopics, guides, writtenGuides, writtenGuideAuthor, articles, itemAnchor, linkByUrl, type CuratedLink } from '@/lib/content';
 
 export const dynamic = 'force-static';
 
@@ -46,7 +45,7 @@ export function GET() {
     ...writtenGuides.flatMap(guide => [
       `## Guide: ${guide.title}`,
       '',
-      `${guide.intro} By ${legal.owner}. Updated ${guide.reviewedLabel}. Full guide: ${page(`/guides/${guide.slug}/`)}`,
+      `${guide.intro} By ${writtenGuideAuthor(guide).name}. Updated ${guide.reviewedLabel}. Full guide: ${page(`/guides/${guide.slug}/`)}`,
       '',
       '### Key takeaways',
       ...guide.takeaways.map(item => `- ${strip(item)}`),

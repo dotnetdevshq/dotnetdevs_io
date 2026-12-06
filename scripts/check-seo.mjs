@@ -119,6 +119,9 @@ for (const guide of JSON.parse(readFileSync('src/content/written-guides.json', '
   assert.equal(guideMeta.get('og:type'), 'article');
   assert.equal(guideMeta.get('article:published_time'), guide.published);
   assert.equal(guideMeta.get('article:modified_time'), guide.reviewed);
+  const guideAuthor = JSON.parse(readFileSync('src/content/authors.json', 'utf8')).find(a => a.id === guide.author);
+  assert(guideAuthor, `Written guide ${guide.slug} has an unknown author: ${guide.author}`);
+  assert.equal(guideMeta.get('article:author'), guideAuthor.url);
   assert.equal(guideMeta.get('description'), guide.description);
   assert(guide.description.length <= 160, `Written guide description over 160 characters: ${guide.slug}`);
   assert(guideHtml.includes(`<link rel="canonical" href="${url}"/>`), `Written guide canonical missing: ${guide.slug}`);
@@ -128,6 +131,8 @@ for (const guide of JSON.parse(readFileSync('src/content/written-guides.json', '
   assert.equal(article.url, url);
   assert.equal(article.datePublished, guide.published);
   assert.equal(article.dateModified, guide.reviewed);
+  assert.equal(article.author.name, guideAuthor.name);
+  assert.equal(article.author.url, guideAuthor.url);
   assert.equal(article.isPartOf['@id'], website['@id']);
   assert.equal(article.publisher['@id'], org['@id']);
   assert.equal(article.citation.length, guide.sources.length);

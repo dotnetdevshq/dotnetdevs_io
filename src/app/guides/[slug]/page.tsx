@@ -8,7 +8,7 @@ import { WrittenGuidePage } from '@/components/WrittenGuidePage';
 import { pageMetadata } from '@/lib/page-meta';
 import { site, externalProps } from '@/lib/site';
 import { guideStructuredData, serializeJsonLd } from '@/lib/seo';
-import { guides, guideBySlug, guideImagePath, writtenGuides, writtenGuideBySlug, writtenGuideImagePath, linkByUrl, type CuratedLink } from '@/lib/content';
+import { guides, guideBySlug, guideImagePath, writtenGuides, writtenGuideBySlug, writtenGuideImagePath, writtenGuideAuthor, linkByUrl, type CuratedLink } from '@/lib/content';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (written) return pageMetadata(`/guides/${written.slug}/`, written.seoTitle ?? written.title, written.description, {
     image: { path: writtenGuideImagePath(written), alt: written.imageAlt },
     modified: written.reviewed, published: written.published,
-    authors: [new URL('/about/', site.canonicalUrl).href], tags: written.about,
+    authors: [writtenGuideAuthor(written).url], tags: written.about,
   });
   const guide = guideBySlug(slug);
   if (!guide) return {};

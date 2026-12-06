@@ -4,11 +4,11 @@ import { GuideCard } from '@/components/GuideCard';
 import { Block, inline } from '@/components/RichText';
 import { site, externalProps } from '@/lib/site';
 import { writtenGuideStructuredData, serializeJsonLd } from '@/lib/seo';
-import { guides, writtenGuides, formatDate, writtenGuideReadingMinutes, type WrittenGuide } from '@/lib/content';
-import legal from '@/content/legal.json';
+import { guides, writtenGuides, formatDate, writtenGuideReadingMinutes, writtenGuideAuthor, type WrittenGuide } from '@/lib/content';
 
 export function WrittenGuidePage({ guide }: { guide: WrittenGuide }) {
   const others = writtenGuides.filter(other => other.slug !== guide.slug);
+  const author = writtenGuideAuthor(guide);
   return <SiteChrome current="/guides/">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(writtenGuideStructuredData(guide)) }} />
     <div className="container page">
@@ -17,7 +17,7 @@ export function WrittenGuidePage({ guide }: { guide: WrittenGuide }) {
         <p className="kicker">Written guide · {writtenGuideReadingMinutes(guide)} min read · Updated <time dateTime={guide.reviewed}>{guide.reviewedLabel}</time></p>
         <h1 id="page-title">{guide.title}</h1>
         <p className="lead">{guide.intro}</p>
-        <p className="guide-byline">By <Link href="/about/">{legal.owner}</Link> · Published <time dateTime={guide.published}>{formatDate(guide.published)}</time>{guide.reviewed !== guide.published && <> · Updated <time dateTime={guide.reviewed}>{formatDate(guide.reviewed)}</time></>}</p>
+        <p className="guide-byline">By <a href={author.url} {...externalProps(author.url)} rel="author noopener">{author.name}</a> · Published <time dateTime={guide.published}>{formatDate(guide.published)}</time>{guide.reviewed !== guide.published && <> · Updated <time dateTime={guide.reviewed}>{formatDate(guide.reviewed)}</time></>}</p>
       </section>
 
       <div className="with-sidebar">
