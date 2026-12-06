@@ -3,6 +3,7 @@ import linksData from '@/content/links.json';
 import mediaKitData from '@/content/media-kit.json';
 import guidesData from '@/content/guides.json';
 import articlesData from '@/content/articles.json';
+import authorsData from '@/content/authors.json';
 import { site } from '@/lib/site';
 
 export type Issue = { number: number; date: string; slug: string; tags: string[]; summary?: string };
@@ -92,11 +93,19 @@ export type ArticleItem = {
 export type ArticleNote = { title: string; paragraphs?: string[]; points?: string[]; sources?: ArticleLinkRef[] };
 export type Article = {
   slug: string; title: string; seoTitle?: string; description: string; about?: string[];
-  published: string; reviewed: string; reviewedLabel: string; intro: string[];
+  author: string; published: string; reviewed: string; reviewedLabel: string; intro: string[];
   method: { title: string; points: string[] }; items: ArticleItem[]; notes: ArticleNote[];
   furtherReading: string[];
 };
 export const articles: Article[] = articlesData as Article[];
+// Article authors. `url` is the author's own site; `profiles` feed the byline box and schema.org sameAs.
+export type Author = { id: string; name: string; jobTitle: string; bio: string; url: string; profiles: ArticleLinkRef[] };
+export const authors: Author[] = authorsData;
+export const articleAuthor = (article: Article): Author => {
+  const author = authors.find(a => a.id === article.author);
+  if (!author) throw new Error(`Unknown author "${article.author}" on article ${article.slug}`);
+  return author;
+};
 export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
 export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.

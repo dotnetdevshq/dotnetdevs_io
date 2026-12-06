@@ -8,6 +8,8 @@ type PageMetaOptions = {
   modified?: string;
   // First publication date, shared as article:published_time alongside the modified time.
   published?: string;
+  // Author profile URLs, shared as article:author.
+  authors?: string[];
 };
 
 // Next.js replaces (not merges) openGraph/twitter objects from the root layout,
@@ -20,7 +22,7 @@ export function pageMetadata(path: string, title: string, description: string, o
   };
   const fullTitle = `${title} | ${site.name}`;
   const openGraph = options.modified
-    ? { type: 'article' as const, ...(options.published && { publishedTime: options.published }), modifiedTime: options.modified }
+    ? { type: 'article' as const, ...(options.published && { publishedTime: options.published }), modifiedTime: options.modified, ...(options.authors && { authors: options.authors }) }
     : { type: 'website' as const };
   return {
     title: fullTitle, description,

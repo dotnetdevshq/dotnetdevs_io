@@ -1,6 +1,6 @@
 import { site, socialLinks } from '@/lib/site';
 import legal from '@/content/legal.json';
-import { guideImagePath, articleImagePath, itemAnchor, linkByUrl, type Article, type CuratedLink, type Guide } from '@/lib/content';
+import { guideImagePath, articleImagePath, articleAuthor, itemAnchor, linkByUrl, type Article, type Author, type CuratedLink, type Guide } from '@/lib/content';
 
 const id = (fragment: string) => new URL(`#${fragment}`, site.canonicalUrl).href;
 
@@ -105,6 +105,13 @@ export function guideStructuredData(guide: Guide) {
 
 // An article is our own writing: an Article whose main entity is the ranked list of picks.
 // Each pick points at its section on the page and at the project's own site.
+function personNode(author: Author) {
+  return {
+    '@type': 'Person', '@id': `${author.url}#person`, name: author.name, url: author.url,
+    jobTitle: author.jobTitle, description: author.bio, sameAs: author.profiles.map(profile => profile.url),
+  };
+}
+
 export function articleStructuredData(article: Article) {
   const url = new URL(`/articles/${article.slug}/`, site.canonicalUrl).href;
   return {
@@ -115,7 +122,7 @@ export function articleStructuredData(article: Article) {
         headline: article.title, name: article.seoTitle ?? article.title, url,
         description: article.description, inLanguage: 'en',
         datePublished: article.published, dateModified: article.reviewed,
-        author: { '@id': id('organization') }, publisher: { '@id': id('organization') },
+        author: personNode(articleAuthor(article)), publisher: { '@id': id('organization') },
         isPartOf: { '@id': id('website') }, mainEntityOfPage: url,
         breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@id': `${url}#list` },
         image: { '@type': 'ImageObject', url: new URL(articleImagePath(article), site.canonicalUrl).href, width: 1200, height: 630 },

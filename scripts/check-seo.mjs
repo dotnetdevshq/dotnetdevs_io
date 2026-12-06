@@ -115,6 +115,9 @@ for (const article of JSON.parse(readFileSync('src/content/articles.json', 'utf8
   assert.equal(articleMeta.get('og:image'), new URL(imagePath, site.canonicalUrl).href);
   assert.equal(articleMeta.get('og:type'), 'article');
   assert.equal(articleMeta.get('article:published_time'), article.published);
+  const author = JSON.parse(readFileSync('src/content/authors.json', 'utf8')).find(a => a.id === article.author);
+  assert(author, `Article ${article.slug} has an unknown author: ${article.author}`);
+  assert.equal(articleMeta.get('article:author'), author.url);
   assert.equal(articleMeta.get('article:modified_time'), article.reviewed);
   assert.equal(articleMeta.get('description'), article.description);
   assert(article.description.length >= 120 && article.description.length <= 160, `Article description must be 120 to 160 characters: ${article.slug} (is ${article.description.length})`);
@@ -124,6 +127,8 @@ for (const article of JSON.parse(readFileSync('src/content/articles.json', 'utf8
   const node = type => articleSchema['@graph'].find(n => n['@type'] === type);
   assert.equal(node('Article').url, url);
   assert.equal(node('Article').publisher['@id'], org['@id']);
+  assert.equal(node('Article').author.name, author.name);
+  assert.equal(node('Article').author.url, author.url);
   assert.equal(node('Article').isPartOf['@id'], website['@id']);
   const items = node('ItemList').itemListElement;
   assert.equal(items.length, article.items.length);
