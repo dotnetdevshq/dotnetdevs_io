@@ -242,9 +242,6 @@ html { scroll-padding-top: 92px; }
 /* Articles: a ranked list of picks, each with facts, setup code and project links. */
 .guide-hero .lead + .lead { margin-top: 12px; }
 .byline { margin: 14px 0 18px; font-size: 0.9375rem; font-weight: 600; }
-.author-card h2 { margin: 6px 0 8px; font-size: 1.25rem; letter-spacing: -0.4px; }
-.author-card h2 a { color: var(--ink); }
-.author-card > p:not(.kicker) { margin: 0; }
 .steps > * { min-width: 0; } /* long code lines scroll inside their block instead of widening the page */
 .step-card code, .guide-hero code { font-family: var(--mono); font-size: 0.875em; padding: 1px 5px; border-radius: 6px; background: var(--tint); overflow-wrap: anywhere; }
 .pick-card > p, .article-note p, .article-note li { margin: 0 0 12px; line-height: 1.65; }

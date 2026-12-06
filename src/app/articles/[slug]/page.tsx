@@ -104,15 +104,6 @@ export default async function ArticlePage({ params }: Props) {
             <div className="row-list">{reading.map(link => <LinkCard key={link.url} link={link} />)}</div>
           </section>}
 
-          <section className="step-card author-card" aria-labelledby="author-title">
-            <p className="kicker kicker-muted">About the author</p>
-            <h2 id="author-title"><a href={author.url} {...externalProps(author.url)} rel="author noopener">{author.name}</a></h2>
-            <p>{author.bio}</p>
-            <ul className="pick-links" aria-label={`${author.name} links`}>
-              {[{ label: 'Website', url: author.url }, ...author.profiles].map(link => <li key={link.url}><RefLink link={link} /></li>)}
-            </ul>
-          </section>
-
           <p className="page-note">Reviewed <time dateTime={article.reviewed}>{article.reviewedLabel}</time>. Versions, licenses and setup steps were checked against each project&apos;s repository, documentation and package page on that date. Project names and trademarks belong to their owners; {site.brand} is not affiliated with them.</p>
         </div>
       </div>

@@ -98,7 +98,7 @@ export type Article = {
   furtherReading: string[];
 };
 export const articles: Article[] = articlesData as Article[];
-// Article authors. `url` is the author's own site; `profiles` feed the byline box and schema.org sameAs.
+// Article authors. `url` is the author's own site (the byline links to it); `bio` and `profiles` feed schema.org.
 export type Author = { id: string; name: string; jobTitle: string; bio: string; url: string; profiles: ArticleLinkRef[] };
 export const authors: Author[] = authorsData;
 export const articleAuthor = (article: Article): Author => {
