@@ -17,8 +17,6 @@
     "eyebrow": "Our newsletter",
     "subscribeUrl": "https://dotnet.news/subscribe"
   },
-  "socialHeading": "Follow along",
-  "socialDescription": "News and explainers on the platforms you already use.",
   "socials": [
     {
       "id": "linkedin",

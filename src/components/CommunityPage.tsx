@@ -1,8 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiteChrome } from './SiteChrome';
-import { site, socialLinks, isDesignPreview, validDestination, externalProps } from '@/lib/site';
+import { site, externalProps } from '@/lib/site';
 import { issues, latestIssue, links, issueUrl, formatDate, guides, articles, topics, activeTopics, linksForTopic, sourceName, mediaKit } from '@/lib/content';
 
 // "141,445" -> "141K+". Rounded down so the figure never overstates the dated snapshot.
@@ -12,7 +11,6 @@ function compact(value: string) {
 }
 
 export function CommunityPage() {
-  const socials = isDesignPreview ? [...site.socials].filter(link => link.enabled).sort((a, b) => a.order - b.order) : socialLinks;
   const latestLinks = latestIssue ? links.filter(link => link.issue === latestIssue.number).slice(0, 4) : [];
   const topicTiles = [...activeTopics].sort((a, b) => linksForTopic(b).length - linksForTopic(a).length).slice(0, 12);
   const linkedIn = mediaKit.audience.find(stat => stat.label.startsWith('LinkedIn page'));
@@ -98,18 +96,6 @@ export function CommunityPage() {
         </Link>
       </section>}
 
-      {socials.length > 0 && <section className="home-section follow-panel" aria-labelledby="follow-title">
-        <div>
-          <h2 id="follow-title">{site.socialHeading}</h2>
-          <p className="muted">{site.socialDescription}</p>
-        </div>
-        <ul className="channel-list">
-          {socials.map(link => {
-            const content = <><Image className="channel-icon" src={`/icons/${link.id}.svg`} width={16} height={16} alt="" unoptimized /><span>{link.label}</span></>;
-            return <li key={link.id}>{validDestination(link.url) ? <a className={`channel platform-${link.id}`} href={link.url!} {...externalProps(link.url!)}>{content}</a> : <span className="channel social-sample">{content}</span>}</li>;
-          })}
-        </ul>
-      </section>}
     </div>
   </SiteChrome>;
 }
