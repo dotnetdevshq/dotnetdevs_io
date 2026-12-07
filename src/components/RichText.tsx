@@ -1,8 +1,10 @@
 import { Fragment, type ReactNode } from 'react';
 import { externalProps } from '@/lib/site';
 import type { WrittenBlock } from '@/lib/content';
+import { CodeBlock } from '@/components/CodeBlock';
 
 // Inline markup for written guides: **bold**, `code` and [text](url). Bold may contain code or links.
+// Code samples are their own block type ({ code, language, label }), rendered by CodeBlock.
 const TOKEN = /(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
 export function inline(text: string): ReactNode {
@@ -20,6 +22,7 @@ export function Block({ block }: { block: WrittenBlock }) {
   if ('ul' in block) return <ul>{block.ul.map((item, i) => <li key={i}>{inline(item)}</li>)}</ul>;
   if ('ol' in block) return <ol>{block.ol.map((item, i) => <li key={i}>{inline(item)}</li>)}</ol>;
   if ('checklist' in block) return <ul className="checklist">{block.checklist.map((item, i) => <li key={i}><span className="check-box" aria-hidden="true" /><span>{inline(item)}</span></li>)}</ul>;
+  if ('code' in block) return <CodeBlock code={block.code} language={block.language} label={block.label} />;
   if ('faq' in block) return <div className="faq-list">{block.faq.map(item => <div key={item.q} className="faq-item">
     <h3>{inline(item.q)}</h3>
     <p>{inline(item.a)}</p>

@@ -6,6 +6,7 @@ import writtenGuidesData from '@/content/written-guides.json';
 import articlesData from '@/content/articles.json';
 import authorsData from '@/content/authors.json';
 import { site } from '@/lib/site';
+import type { CodeLanguage } from '@/lib/highlight';
 
 export type Issue = { number: number; date: string; slug: string; tags: string[]; summary?: string };
 export type CuratedLink = {
@@ -86,7 +87,9 @@ export const guideImagePath = (guide: Guide) => `/og/guides/${guide.slug}.png`;
 // Inline text supports **bold**, `code` and [links](url); see src/components/RichText.tsx.
 export type WrittenBlock =
   | { p: string } | { ul: string[] } | { ol: string[] } | { checklist: string[] }
-  | { table: { head: string[]; rows: string[][] } } | { faq: { q: string; a: string }[] };
+  | { table: { head: string[]; rows: string[][] } } | { faq: { q: string; a: string }[] }
+  // A highlighted code sample; `label` is the file name or a short caption.
+  | { code: string; language: CodeLanguage; label?: string };
 export type WrittenSection = { id: string; title: string; blocks: WrittenBlock[] };
 export type WrittenSource = { title: string; url: string; publisher: string; note: string | null };
 export type WrittenGuide = {
@@ -106,7 +109,7 @@ export const writtenGuideImages = (guide: WrittenGuide) => [
 // Word count of the visible text, for reading time and Article structured data.
 const blockText = (block: WrittenBlock): string[] =>
   'p' in block ? [block.p] : 'ul' in block ? block.ul : 'ol' in block ? block.ol : 'checklist' in block ? block.checklist
-    : 'faq' in block ? block.faq.flatMap(item => [item.q, item.a]) : [...block.table.head, ...block.table.rows.flat()];
+    : 'faq' in block ? block.faq.flatMap(item => [item.q, item.a]) : 'code' in block ? [] : [...block.table.head, ...block.table.rows.flat()];
 export const writtenGuideWordCount = (guide: WrittenGuide) =>
   [guide.intro, ...guide.takeaways, ...guide.sections.flatMap(section => [section.title, ...section.blocks.flatMap(blockText)])]
     .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter(Boolean).length;
@@ -115,7 +118,8 @@ export const writtenGuideReadingMinutes = (guide: WrittenGuide) => Math.max(1, M
 // Articles are our own editorial pieces: a ranked list of picks, each with verified facts,
 // setup code and links to the project. Text may mark inline code with backticks.
 export type ArticleLinkRef = { label: string; url: string };
-export type ArticleSetup = { label: string; language: 'shell' | 'csharp' | 'json'; code: string };
+// `language` is one of codeLanguages in src/lib/highlight.ts (csharp, json, shell, powershell, xml, yaml, sql, text).
+export type ArticleSetup = { label: string; language: CodeLanguage; code: string };
 export type ArticleItem = {
   name: string; category: string; summary: string; why: string;
   facts: { label: string; value: string }[]; setup: ArticleSetup[];
