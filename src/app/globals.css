@@ -2,6 +2,10 @@
    Colors are tokens; dark mode redefines them for the system preference and for the header toggle. */
 :root {
   color-scheme: light;
+  /* Code highlighting, close to Visual Studio's light theme; every colour is 4.5:1 or better on --inset. */
+  --code-comment: #3b7a3a; --code-keyword: #1d4fc4; --code-type: #16758f; --code-function: #795412; --code-string: #a1301c;
+  --code-escape: #b0461f; --code-number: #22745a; --code-property: #0f55a3; --code-variable: #7a3a9a; --code-param: #5d4fae;
+  --code-tag: #8a2f2f; --code-meta: #6a6474;
   --bg: #faf9f6; --surface: #ffffff; --ink: #272331; --muted: #625b6e;
   --violet: #6341b5; --violet-ink: #4f2c98; --on-violet: #ffffff; --violet-hover: #4f2c98;
   --tint: #f0ebf8; --tint-border: #ded3ec; --hero-glow: #e9dffa; --on-feature-muted: #e6dcfa;
@@ -19,6 +23,10 @@
   --line: #39333f; --card-border: #322c3c; --input-border: #4a4256; --inset: #18161f; --inset-border: #2d2836;
   --shadow: rgba(5, 2, 15, 0.35); --feature-a: #5b3aa8; --feature-b: #33185f; --icon-filter: invert(1);
   --glass: rgba(21, 19, 27, 0.58); --glass-solid: rgba(21, 19, 27, 0.94); --glass-edge: rgba(255, 255, 255, 0.08); --glass-line: rgba(183, 155, 233, 0.14); --glass-shadow: rgba(5, 2, 15, 0.45);
+  /* Code highlighting, close to VS Code's dark theme. */
+  --code-comment: #7fb26a; --code-keyword: #6fa8ec; --code-type: #4ec9b0; --code-function: #dcdcaa; --code-string: #ce9178;
+  --code-escape: #e2b26b; --code-number: #b5cea8; --code-property: #9cdcfe; --code-variable: #d7a8f0; --code-param: #b9a6f0;
+  --code-tag: #e58f8f; --code-meta: #a39bb0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -29,6 +37,9 @@
     --line: #39333f; --card-border: #322c3c; --input-border: #4a4256; --inset: #18161f; --inset-border: #2d2836;
     --shadow: rgba(5, 2, 15, 0.35); --feature-a: #5b3aa8; --feature-b: #33185f; --icon-filter: invert(1);
     --glass: rgba(21, 19, 27, 0.58); --glass-solid: rgba(21, 19, 27, 0.94); --glass-edge: rgba(255, 255, 255, 0.08); --glass-line: rgba(183, 155, 233, 0.14); --glass-shadow: rgba(5, 2, 15, 0.45);
+    --code-comment: #7fb26a; --code-keyword: #6fa8ec; --code-type: #4ec9b0; --code-function: #dcdcaa; --code-string: #ce9178;
+    --code-escape: #e2b26b; --code-number: #b5cea8; --code-property: #9cdcfe; --code-variable: #d7a8f0; --code-param: #b9a6f0;
+    --code-tag: #e58f8f; --code-meta: #a39bb0;
   }
 }
 
@@ -269,10 +280,26 @@ html { scroll-padding-top: 92px; }
 .pick-facts dd { margin: 0; font-weight: 600; }
 .pick-facts code { background: none; padding: 0; }
 .code-figure { margin: 16px 0 0; }
-.code-figure figcaption { margin-bottom: 6px; font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.code-figure figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.code-figure figcaption .code-label { min-width: 0; }
+.code-lang { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--tint); border: 1px solid var(--tint-border); color: var(--violet-ink); font-size: 0.6875rem; letter-spacing: 0.4px; text-transform: none; }
 .code-block { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--inset); border: 1px solid var(--inset-border); overflow-x: auto; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; tab-size: 4; }
 .code-block code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; white-space: pre; }
 .prompt-figure .code-block code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Syntax highlighting (src/lib/highlight.ts). Colours come from the --code-* tokens above. */
+.tok-comment { color: var(--code-comment); }
+.tok-keyword { color: var(--code-keyword); }
+.tok-type { color: var(--code-type); }
+.tok-function { color: var(--code-function); }
+.tok-string { color: var(--code-string); }
+.tok-escape { color: var(--code-escape); }
+.tok-number { color: var(--code-number); }
+.tok-property { color: var(--code-property); }
+.tok-variable { color: var(--code-variable); }
+.tok-param { color: var(--code-param); }
+.tok-tag { color: var(--code-tag); }
+.tok-meta { color: var(--code-meta); }
+@media (forced-colors: active) { [class^="tok-"] { color: CanvasText; } }
 .prompt-expect { margin: 10px 0 0; }
 .pick-caveat { margin-top: 16px !important; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--tint-border); background: var(--tint); font-size: 0.9375rem; }
 .pick-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0 !important; padding: 0 !important; }

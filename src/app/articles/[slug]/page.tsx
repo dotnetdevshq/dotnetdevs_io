@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { SiteChrome } from '@/components/SiteChrome';
 import { LinkCard } from '@/components/LinkCard';
 import { RichText } from '@/components/RichText';
+import { CodeBlock } from '@/components/CodeBlock';
 import { pageMetadata } from '@/lib/page-meta';
 import { site, externalProps } from '@/lib/site';
 import { articleStructuredData, serializeJsonLd } from '@/lib/seo';
@@ -82,15 +83,10 @@ export default async function ArticlePage({ params }: Props) {
             <dl className="pick-facts">
               {item.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd><RichText text={fact.value} /></dd></div>)}
             </dl>
-            {item.setup.map(block => <figure key={block.label} className="code-figure">
-              <figcaption>{block.label}</figcaption>
-              <pre className="code-block" tabIndex={0}><code className={`language-${block.language}`}>{block.code}</code></pre>
-            </figure>)}
-            {item.tryPrompt && <figure className="code-figure prompt-figure">
-              <figcaption>Prompt to try</figcaption>
-              <pre className="code-block" tabIndex={0}><code className="language-text">{item.tryPrompt.prompt}</code></pre>
+            {item.setup.map(block => <CodeBlock key={block.label} label={block.label} language={block.language} code={block.code} />)}
+            {item.tryPrompt && <CodeBlock className="prompt-figure" label="Prompt to try" language="text" code={item.tryPrompt.prompt}>
               <p className="prompt-expect"><strong>What to expect:</strong> <RichText text={item.tryPrompt.expect} /></p>
-            </figure>}
+            </CodeBlock>}
             {item.caveat && <p className="pick-caveat"><strong>Worth knowing:</strong> <RichText text={item.caveat} /></p>}
             <ul className="pick-links" aria-label={`${item.name} links`}>
               {item.links.map(link => <li key={link.url}><RefLink link={link} /></li>)}

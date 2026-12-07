@@ -53,4 +53,17 @@ for (const article of articles) {
     assert(page.includes(`href="${escape(url)}"`), `Article ${article.slug} page missing ${url}`);
   }
 }
-console.log('Export verified: static links, metadata, 1200×630 sharing image, assets, and no prototype or preview content.');
+// Code samples: every language must be one the highlighter knows (codeLanguages in src/lib/highlight.ts),
+// and highlighted samples must reach the page as spans.
+const codeLanguages = JSON.parse(readFileSync('src/lib/highlight.ts', 'utf8').match(/codeLanguages = (\[[^\]]*\])/)[1].replaceAll("'", '"'));
+const writtenGuides = JSON.parse(readFileSync('src/content/written-guides.json', 'utf8'));
+const samples = [
+  ...articles.flatMap(article => article.items.flatMap(item => item.setup.map(block => ({ where: `Article ${article.slug}: ${item.name}`, language: block.language, page: `out/articles/${article.slug}/index.html` })))),
+  ...writtenGuides.flatMap(guide => guide.sections.flatMap(section => section.blocks.filter(block => 'code' in block)
+    .map(block => ({ where: `Guide ${guide.slug}: ${section.id}`, language: block.language, page: `out/guides/${guide.slug}/index.html` })))),
+];
+for (const sample of samples) {
+  assert(codeLanguages.includes(sample.language), `${sample.where} uses code language "${sample.language}"; use one of ${codeLanguages.join(', ')}`);
+  if (sample.language !== 'text') assert(readFileSync(sample.page, 'utf8').includes(`data-language="${sample.language}"`), `${sample.where}: ${sample.language} sample not highlighted on the page`);
+}
+console.log('Export verified: static links, metadata, 1200×630 sharing image, assets, code sample languages, and no prototype or preview content.');
