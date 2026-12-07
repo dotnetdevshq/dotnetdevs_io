@@ -120,6 +120,8 @@ export type ArticleItem = {
   name: string; category: string; summary: string; why: string;
   facts: { label: string; value: string }[]; setup: ArticleSetup[];
   caveat?: string; links: ArticleLinkRef[];
+  // Optional: when a simpler option is enough, and a copyable prompt with the evidence a good answer shows.
+  tradeoff?: string; tryPrompt?: { prompt: string; expect: string };
 };
 export type ArticleNote = { title: string; paragraphs?: string[]; points?: string[]; sources?: ArticleLinkRef[] };
 export type Article = {

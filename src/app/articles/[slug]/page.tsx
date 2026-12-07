@@ -78,6 +78,7 @@ export default async function ArticlePage({ params }: Props) {
             </div>
             <p><RichText text={item.summary} /></p>
             <p><strong>Why it made the list:</strong> <RichText text={item.why} /></p>
+            {item.tradeoff && <p className="pick-tradeoff"><strong>When to skip it:</strong> <RichText text={item.tradeoff} /></p>}
             <dl className="pick-facts">
               {item.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd><RichText text={fact.value} /></dd></div>)}
             </dl>
@@ -85,6 +86,11 @@ export default async function ArticlePage({ params }: Props) {
               <figcaption>{block.label}</figcaption>
               <pre className="code-block" tabIndex={0}><code className={`language-${block.language}`}>{block.code}</code></pre>
             </figure>)}
+            {item.tryPrompt && <figure className="code-figure prompt-figure">
+              <figcaption>Prompt to try</figcaption>
+              <pre className="code-block" tabIndex={0}><code className="language-text">{item.tryPrompt.prompt}</code></pre>
+              <p className="prompt-expect"><strong>What to expect:</strong> <RichText text={item.tryPrompt.expect} /></p>
+            </figure>}
             {item.caveat && <p className="pick-caveat"><strong>Worth knowing:</strong> <RichText text={item.caveat} /></p>}
             <ul className="pick-links" aria-label={`${item.name} links`}>
               {item.links.map(link => <li key={link.url}><RefLink link={link} /></li>)}
@@ -104,7 +110,7 @@ export default async function ArticlePage({ params }: Props) {
             <div className="row-list">{reading.map(link => <LinkCard key={link.url} link={link} />)}</div>
           </section>}
 
-          <p className="page-note">Reviewed <time dateTime={article.reviewed}>{article.reviewedLabel}</time>. Versions, licenses and setup steps were checked against each project&apos;s repository, documentation and package page on that date. Project names and trademarks belong to their owners; {site.brand} is not affiliated with them.</p>
+          <p className="page-note">Reviewed <time dateTime={article.reviewed}>{article.reviewedLabel}</time>. Versions, licenses, setup steps and tool capabilities were checked against each project&apos;s repository, documentation and package page on that date. That is a documentation review: we did not compile every sample or run every server for it. Project names and trademarks belong to their owners; {site.brand} is not affiliated with them.</p>
         </div>
       </div>
     </div>
