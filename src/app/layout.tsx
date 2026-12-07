@@ -5,6 +5,7 @@ import { themeInitScript } from '@/lib/theme';
 import { analyticsInitScript } from '@/lib/analytics';
 import { VercelAnalytics } from '@/components/VercelAnalytics';
 import { CookieConsent } from '@/components/CookieConsent';
+import { fontVariables } from '@/lib/fonts';
 import './globals.css';
 const image = new URL(site.sharingImage, site.canonicalUrl).href;
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: site.title, description: site.description, images: [{ url: image, alt: `${site.name}: ${site.newsletter.title}` }] },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning>
+  return <html lang="en" className={fontVariables} suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       {isIndexable && <link rel="describedby" href="/llms.txt" type="text/plain" />}

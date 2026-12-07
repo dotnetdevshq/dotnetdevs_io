@@ -9,14 +9,20 @@ const { chromium } = require(process.argv[2] || 'playwright');
 const site = JSON.parse(readFileSync('src/config/site.json', 'utf8'));
 const mark = readFileSync('public/brand/mark.svg', 'utf8');
 const markUri = `data:image/svg+xml;base64,${Buffer.from(mark).toString('base64')}`;
-const font = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'DejaVu Sans', sans-serif`;
+// The site's own fonts (src/fonts), embedded so every card renders the same on any machine.
+const fontFile = (family, file, weight) => `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(data:font/woff2;base64,${readFileSync(`src/fonts/${file}`).toString('base64')}) format('woff2')}`;
+const fontFaces = [fontFile('Inter', 'Inter.woff2', '400 800'), fontFile('Plus Jakarta Sans', 'PlusJakartaSans.woff2', '500 800'), fontFile('Cascadia Mono', 'CascadiaMono.woff2', '400 700')].join('');
+const fallback = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'DejaVu Sans', sans-serif`;
+const font = `'Inter', ${fallback}`;
+const heading = `'Plus Jakarta Sans', ${fallback}`;
+const code = `'Cascadia Mono', 'DejaVu Sans Mono', monospace`;
 const pages = {
   'logo.png': [500, 500, `<img src="${markUri}" width="500" height="500">`],
   'apple-touch-icon.png': [180, 180, `<div style="width:180px;height:180px;background:#6341b5"><img src="${markUri}" width="180" height="180" style="border-radius:0"></div>`],
-  'logo-lockup.png': [880, 200, `<div style="display:flex;align-items:center;gap:36px;height:200px;padding:0 36px;background:#faf9f6;font-family:${font}"><img src="${markUri}" width="128" height="128"><span style="font-size:76px;font-weight:700;letter-spacing:-3px;color:#272331">${site.brand}</span></div>`],
+  'logo-lockup.png': [880, 200, `<div style="display:flex;align-items:center;gap:36px;height:200px;padding:0 36px;background:#faf9f6;font-family:${font}"><img src="${markUri}" width="128" height="128"><span style="font-family:${heading};font-size:76px;font-weight:700;letter-spacing:-1.7px;color:#272331">${site.brand}</span></div>`],
   'social-card.png': [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;font-family:${font};color:#272331;background:#faf9f6 radial-gradient(ellipse at 15% 0%,#e9dffa 0%,rgba(250,249,246,0) 60%)">
-    <div style="display:flex;align-items:center;gap:20px"><img src="${markUri}" width="84" height="84"><span style="font-size:38px;font-weight:700;letter-spacing:-1px">${site.brand}</span></div>
-    <div><div style="font-size:84px;font-weight:750;letter-spacing:-3.5px;line-height:1.04;max-width:960px">${site.tagline.replace(/-/g, "\u2011")}</div>
+    <div style="display:flex;align-items:center;gap:20px"><img src="${markUri}" width="84" height="84"><span style="font-family:${heading};font-size:38px;font-weight:700;letter-spacing:-0.6px">${site.brand}</span></div>
+    <div><div style="font-family:${heading};font-size:84px;font-weight:750;letter-spacing:-2px;line-height:1.04;max-width:960px">${site.tagline.replace(/-/g, "\u2011")}</div>
     <div style="margin-top:26px;font-size:30px;color:#625b6e">${site.newsletter.title} · curated links · reading guides</div></div>
   </div>`],
 };
@@ -29,9 +35,9 @@ for (const guide of guides) {
   const chips = (guide.about || []).slice(0, 3).map(t => `<span style="padding:8px 16px;border-radius:999px;background:#efe8fb;color:#4b2f93;font-size:20px;font-weight:600;white-space:nowrap">${escape(t)}</span>`).join('');
   pages[`og/guides/${guide.slug}.png`] = [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;display:flex;gap:48px;font-family:${font};color:#272331;background:#faf9f6 radial-gradient(ellipse at 15% 0%,#e9dffa 0%,rgba(250,249,246,0) 60%)">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-      <div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-size:30px;font-weight:700;letter-spacing:-0.5px">${site.brand}</span></div>
-      <div><div style="font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6341b5">Reading guide · ${guide.sections.length} steps · ${articles} articles</div>
-      <div style="margin-top:18px;font-size:70px;font-weight:750;letter-spacing:-2.5px;line-height:1.05">${escape(guide.title).replace(/-/g, '‑')}</div></div>
+      <div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-family:${heading};font-size:30px;font-weight:700;letter-spacing:-0.3px">${site.brand}</span></div>
+      <div><div style="font-family:${code};font-size:18px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#6341b5">Reading guide · ${guide.sections.length} steps · ${articles} articles</div>
+      <div style="font-family:${heading};margin-top:18px;font-size:70px;font-weight:750;letter-spacing:-1.4px;line-height:1.05">${escape(guide.title).replace(/-/g, '‑')}</div></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">${chips}</div>
     </div>
     <ol style="flex:none;width:400px;margin:0;padding:32px 32px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:18px;border-radius:28px;background:#fff;border:1px solid #e6e1ee;box-shadow:0 20px 50px rgba(60,40,110,.08);font-size:22px;font-weight:600;line-height:1.2">${steps}</ol>
@@ -41,7 +47,7 @@ for (const guide of guides) {
 // versions for search results and Article structured data, which recommends several aspect ratios.
 const writtenGuides = JSON.parse(readFileSync('src/content/written-guides.json', 'utf8'));
 const ground = `font-family:${font};color:#272331;background:#faf9f6 radial-gradient(ellipse at 15% 0%,#e9dffa 0%,rgba(250,249,246,0) 60%)`;
-const brandRow = `<div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-size:30px;font-weight:700;letter-spacing:-0.5px">${site.brand}</span></div>`;
+const brandRow = `<div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-family:${heading};font-size:30px;font-weight:700;letter-spacing:-0.3px">${site.brand}</span></div>`;
 const chipRow = topics => `<div style="display:flex;flex-wrap:wrap;gap:10px">${topics.map(t => `<span style="padding:8px 16px;border-radius:999px;background:#efe8fb;color:#4b2f93;font-size:20px;font-weight:600;white-space:nowrap">${escape(t)}</span>`).join('')}</div>`;
 const numbered = (items, size, gap) => items.map((t, i) => `<li style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:${size + 10}px;height:${size + 10}px;border-radius:50%;background:#6341b5;color:#fff;font-size:${size - 3}px;font-weight:700;display:flex;align-items:center;justify-content:center">${i + 1}</span><span>${escape(t)}</span></li>`).join('');
 for (const guide of writtenGuides) {
@@ -51,8 +57,8 @@ for (const guide of writtenGuides) {
   pages[`og/guides/${guide.slug}.png`] = [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:56px 64px;display:flex;gap:40px;${ground}">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
       ${brandRow}
-      <div><div style="font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6341b5">Written guide</div>
-      <div style="margin-top:18px;font-size:68px;font-weight:750;letter-spacing:-2.5px;line-height:1.05">${title}</div></div>
+      <div><div style="font-family:${code};font-size:18px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#6341b5">Written guide</div>
+      <div style="font-family:${heading};margin-top:18px;font-size:68px;font-weight:750;letter-spacing:-1.4px;line-height:1.05">${title}</div></div>
       ${chipRow((guide.about || []).slice(0, 3))}
     </div>
     ${panel(sections, 16, 8, 'flex:none;width:430px')}
@@ -60,8 +66,8 @@ for (const guide of writtenGuides) {
   for (const [suffix, height, list] of [['4x3', 900, sections.slice(0, 6)], ['1x1', 1200, sections]]) {
     pages[`og/guides/${guide.slug}-${suffix}.png`] = [1200, height, `<div style="width:1200px;height:${height}px;box-sizing:border-box;padding:72px 80px;display:flex;flex-direction:column;gap:40px;${ground}">
       ${brandRow}
-      <div><div style="font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6341b5">Written guide</div>
-      <div style="margin-top:18px;font-size:88px;font-weight:750;letter-spacing:-3px;line-height:1.04">${title}</div></div>
+      <div><div style="font-family:${code};font-size:20px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#6341b5">Written guide</div>
+      <div style="font-family:${heading};margin-top:18px;font-size:88px;font-weight:750;letter-spacing:-1.7px;line-height:1.04">${title}</div></div>
       ${panel(list, 24, 16, 'flex:1')}
       ${chipRow((guide.about || []).slice(0, 4))}
     </div>`];
@@ -73,9 +79,9 @@ for (const article of articles) {
   const picks = article.items.map((item, i) => `<li style="display:flex;align-items:center;gap:14px"><span style="flex:none;width:30px;height:30px;border-radius:50%;background:#6341b5;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${i + 1}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escape(item.name)}</span></li>`).join('');
   pages[`og/articles/${article.slug}.png`] = [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;display:flex;gap:48px;font-family:${font};color:#272331;background:#faf9f6 radial-gradient(ellipse at 15% 0%,#e9dffa 0%,rgba(250,249,246,0) 60%)">
     <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-      <div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-size:30px;font-weight:700;letter-spacing:-0.5px">${site.brand}</span></div>
-      <div><div style="font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6341b5">Article · ${article.items.length} picks · ${article.reviewedLabel}</div>
-      <div style="margin-top:18px;font-size:62px;font-weight:750;letter-spacing:-2.2px;line-height:1.06">${escape(article.title).replace(/-/g, '‑')}</div></div>
+      <div style="display:flex;align-items:center;gap:16px"><img src="${markUri}" width="64" height="64"><span style="font-family:${heading};font-size:30px;font-weight:700;letter-spacing:-0.3px">${site.brand}</span></div>
+      <div><div style="font-family:${code};font-size:18px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#6341b5">Article · ${article.items.length} picks · ${article.reviewedLabel}</div>
+      <div style="font-family:${heading};margin-top:18px;font-size:62px;font-weight:750;letter-spacing:-1.2px;line-height:1.06">${escape(article.title).replace(/-/g, '‑')}</div></div>
       <div></div>
     </div>
     <ol style="flex:none;width:400px;margin:0;padding:28px 30px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:11px;border-radius:28px;background:#fff;border:1px solid #e6e1ee;box-shadow:0 20px 50px rgba(60,40,110,.08);font-size:20px;font-weight:600;line-height:1.2">${picks}</ol>
@@ -87,7 +93,8 @@ for (const [name, [width, height, body]] of Object.entries(pages)) {
   if (only && !name.startsWith(only)) continue;
   mkdirSync(dirname(`public/${name}`), { recursive: true });
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">${body}</body></html>`);
+  await page.setContent(`<!doctype html><html><head><style>${fontFaces}</style></head><body style="margin:0;background:transparent">${body}</body></html>`);
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `public/${name}`, omitBackground: name === 'logo.png' });
   await page.close();
   console.log(`Rendered public/${name} (${width}×${height})`);
