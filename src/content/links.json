@@ -1,5 +1,164 @@
 [
  {
+  "title": "10 open source libraries every .NET developer should know",
+  "url": "https://dotnetdevs.io/articles/top-open-source-dotnet-libraries/",
+  "author": "Levan Jintcharadze",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "One library for each of ten common jobs, from structured logging with Serilog to integration testing with Testcontainers, each with its license, current version, setup, a short example and a trade-off. One example: Dapper sends C# strings to SQL Server as nvarchar by default, which can stop a varchar column's index from being used, and the article shows how to match the parameter type with DbString."
+ },
+ {
+  "title": "10 MCP servers worth setting up for .NET development",
+  "url": "https://dotnetdevs.io/articles/top-mcp-servers-for-dotnet-development/",
+  "author": "Levan Jintcharadze",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Start from a task your coding agent gets wrong in your project: the NuGet server can check compatible package versions, and the Aspire server gives the agent traces and logs from the running app. Every server adds tool descriptions to the agent's context, so enable only the ones the project needs. Setup and authentication are covered for all ten, including GitHub, Playwright and Azure DevOps."
+ },
+ {
+  "title": "Inspect an EF Core query plan at a breakpoint in Rider",
+  "url": "https://www.giorgi.dev/entity-framework/efcore-visualizer-for-rider/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 38,
+  "topics": [
+   "data",
+   "tooling",
+   "performance"
+  ],
+  "note": "Keep the old and the rewritten LINQ query in separate variables and stop at a breakpoint: EFCore Visualizer 1.0 opens a tab for each, so the plans sit side by side in Rider. For SQL Server, PostgreSQL and Oracle it uses the application's connection and transaction to collect actual row counts and timings; for SQLite it runs EXPLAIN QUERY PLAN without executing the query."
+ },
+ {
+  "title": "Read two result sets from one stored procedure in EF Core",
+  "url": "https://khalidabuhakmeh.com/posts/efcore-multiple-result-sets-with-stored-procedures/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "data"
+  ],
+  "note": "Called through SqlQueryRaw, a stored procedure that returns cats and then dogs gives back only the cats, with no exception or sign of the second set. In an EF Core 10 example Khalid takes the connection from the context and uses an ADO.NET reader, calling NextResultAsync() to move to the dogs, so both lists arrive in one round trip without the change tracker."
+ },
+ {
+  "title": "Give JsonElement a string indexer in C# 15",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-extension-indexers-or-how-to-teach-old-types-new-tricks-2epa",
+  "author": "Giorgi Kobaidze",
+  "issue": 38,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A C# 15 extension indexer lets nested JSON read as root[\"user\"][\"languages\"][0], with the built-in integer indexer handling the array. The new indexer delegates to GetProperty and throws when a property is missing, so the shorter syntax suits required fields while TryGetProperty stays the right call for optional ones."
+ },
+ {
+  "title": "Test the NuGet package your users will install",
+  "url": "https://khalidabuhakmeh.com/posts/build-and-test-a-nuget-package-locally/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "A project reference can work even when the package you plan to publish is missing a dependency. Khalid runs dotnet pack, registers a local folder as a feed in nuget.config and installs the package in a separate app. NuGet may reuse a cached copy for the same ID and version, so give each local build a new prerelease version."
+ },
+ {
+  "title": "Keep a failed write from leaving half a settings file",
+  "url": "https://dotnettips.com/2026/12/02/boost-your-net-projects-with-spargine-atomic-file-writes-and-fallback-reads/",
+  "author": "David McCarter",
+  "issue": 38,
+  "topics": [
+   "tooling"
+  ],
+  "note": "Spargine's WriteAllTextAtomic writes the new contents to a temporary file before replacing the destination, so a write that fails midway leaves the original file intact. ReadAllTextSafe returns the same fallback for a missing file and a permissions error: fine for optional preferences, but required files need the two failures told apart."
+ },
+ {
+  "title": "Route a support ticket with a typed C# result",
+  "url": "https://devblogs.microsoft.com/dotnet/build-a-decisionpowered-dotnet-agent-with-microsoft-agent-framework-and-microsoft-foundry/",
+  "author": "Bruno Capuano",
+  "issue": 38,
+  "topics": [
+   "ai"
+  ],
+  "note": "A sample .NET agent built with Microsoft Agent Framework and Foundry suggests which team should take a ticket and assigns a probability to each option, recommending manual review when no choice is clearly first. A person confirms the route, and the typed C# result keeps every alternative for the application even when only the top choice is shown."
+ },
+ {
+  "title": "The NDA clause a local model missed in an ASP.NET Core app",
+  "url": "https://www.textcontrol.com/blog/2026/12/02/private-ai-assisted-docx-editing-with-rag-in-aspnet-core/",
+  "author": "Deepika Kathiravan",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "aspnet-core"
+  ],
+  "note": "With four deviations planted in a sample NDA, a local model in an ASP.NET Core app retrieved the approved policy and caught three, missing the clause on returning information until it was asked about that clause alone. After approval the document engine applied the approved wording while keeping the heading and formatting. Both prompts belong in a test suite, since they gave different results on the same document."
+ },
+ {
+  "title": "Train a logistic regression model in a C# console app",
+  "url": "https://visualstudiomagazine.com/articles/2026/12/02/binary-classification-via-logistic-regression-with-newton-raphson-training-using-csharp.aspx?p=1",
+  "author": "James McCaffrey",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "csharp"
+  ],
+  "note": "A binary classifier learns its weights step by step, from encoding the input data to each Newton-Raphson update, stopping after eight iterations once the largest weight change is small. It classifies 169 of 200 training examples and 29 of 40 held-out ones: the weights stopped changing, yet more than a quarter of the new examples were still wrong."
+ },
+ {
+  "title": "Build a static site with ASP.NET Core and Razor",
+  "url": "https://khalidabuhakmeh.com/posts/bevel-static-site-generator-for-aspnet-core/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "aspnet-core"
+  ],
+  "note": "Bevel loads a folder of Markdown posts into typed C# objects at build time, so an article page, a tag archive and an RSS feed share the same author, date and tag data. Routes map to Razor components with MapStatic; during development the site runs as an ASP.NET Core app, and an export command writes files for static hosting."
+ },
+ {
+  "title": "Trace GitHub repository access back to an Entra ID group",
+  "url": "https://damienbod.com/2026/12/01/onboarding-a-new-ghe-team-organisation-using-entra-id-groups/",
+  "author": "Damien Bowden",
+  "issue": 38,
+  "topics": [
+   "security"
+  ],
+  "note": "When a new team member is in the right Entra ID group but still cannot reach a repository, start by checking whether SCIM has synchronized the group and its members to GitHub Enterprise. Once the group shows under External Groups it can be linked to a GitHub team, and that team's repository permissions decide the member's access."
+ },
+ {
+  "title": "Ship two Visual Studio extension builds under one listing",
+  "url": "https://devblogs.microsoft.com/visualstudio/a-new-compatibility-model-for-visual-studio-extensions/",
+  "author": "Mark Downie and Tina Schrepfer",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "releases"
+  ],
+  "note": "New build tooling lets one extension project target both the Visual Studio 18.12 SDK and 17.14 and produce a package for each. Both share a single Marketplace listing, and Visual Studio picks the compatible build at install and applies the same rule to updates, so users on either version keep a working extension."
+ },
+ {
+  "title": "Find the Visual Studio setting responsible for a color change",
+  "url": "https://devblogs.microsoft.com/visualstudio/customize-visual-studio-with-our-latest-settings-updates/",
+  "author": "Ruben Rios",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "releases"
+  ],
+  "note": "The November update moves Fonts and Colors into a searchable grid, and changes made there also land in settings.json, where they can be reviewed, shared or reverted. A new Keyboard Shortcuts editor in the same place, for now in the Insiders build, lets you search commands and see current bindings before reassigning keys."
+ },
+ {
+  "title": "How two Comic Chat releases ended up with the same version number",
+  "url": "https://devblogs.microsoft.com/oldnewthing/20261130-05/?p=112904/",
+  "author": "Raymond Chen",
+  "issue": 38,
+  "topics": [
+   "tooling"
+  ],
+  "note": "When Microsoft released the Comic Chat source, a reader noticed that both the prerelease and the final 1.0 build identified themselves internally as Beta 2, because a step on the release checklist had been missed. A repository can point to the exact commit behind a build, but the version users see is whatever the build wrote into the package."
+ },
+ {
   "title": "Java4Shell updates for Rider, ReSharper and the JetBrains Toolbox App",
   "url": "https://blog.jetbrains.com/security/2026/11/java4shell-vulnerability/",
   "author": "Yuriy Artamonov",
