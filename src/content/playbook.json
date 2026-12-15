@@ -16,8 +16,8 @@
       "seoTitle": "EF Core rules for AI coding agents",
       "description": "Rules that keep AI-written EF Core code correct: no-tracking reads, no N+1 queries, safe SQL, and migrations that match the model, with tests that enforce them.",
       "about": ["Entity Framework Core", "EF Core migrations", "N+1 queries", "AsNoTracking", "SQLite", "AI coding agents"],
-      "reviewed": "2026-11-12",
-      "reviewedLabel": "November 12, 2026",
+      "reviewed": "2026-12-15",
+      "reviewedLabel": "December 15, 2026",
       "question": "How do you keep AI-written EF Core code from causing slow queries and broken migrations?",
       "answer": "Keep all data access in one project that nothing else can reach into, tell the agent the query and migration rules in a file it reads before it writes code, and back the rules that can be checked with tests against a real database.",
       "takeaways": [
@@ -28,6 +28,7 @@
       ],
       "enforcedBy": [
         { "name": "ApiDoesNotUseEntityFramework", "test": true, "what": "An architecture test that fails when the API project uses EF Core." },
+        { "name": "InfrastructureExposesOnlyItsServiceRegistration", "test": true, "what": "An architecture test that fails when a type other than the service registration is public. Generated migrations are left out." },
         { "name": "MigrationsMatchTheModel", "test": true, "what": "An integration test that fails when the model changed and no migration was added." },
         { "name": "Integration tests on a real database", "test": false, "what": "The repository and the endpoints are tested against a temporary SQLite database, on both target frameworks." },
         { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build." }
@@ -41,8 +42,8 @@
       "seoTitle": "ASP.NET Core API rules for AI coding agents",
       "description": "Rules that keep AI-written ASP.NET Core endpoints thin: validate, call the application layer, map the result. With tests that keep EF Core and entities out.",
       "about": ["ASP.NET Core", "Minimal APIs", "Problem details", "TypedResults", "Input validation", "AI coding agents"],
-      "reviewed": "2026-11-12",
-      "reviewedLabel": "November 12, 2026",
+      "reviewed": "2026-12-15",
+      "reviewedLabel": "December 15, 2026",
       "question": "How do you stop an AI agent from putting business logic and database queries in API endpoints?",
       "answer": "Give the endpoint exactly three jobs (validate the input, call the application layer, map the result), write that down where the agent reads it, and add architecture tests that fail when the API project touches EF Core or a domain entity.",
       "takeaways": [
@@ -54,6 +55,7 @@
       "enforcedBy": [
         { "name": "ApiDoesNotUseEntityFramework", "test": true, "what": "An architecture test that fails when the API project uses EF Core." },
         { "name": "ApiDoesNotUseDomain", "test": true, "what": "An architecture test that fails when the API project handles a domain entity." },
+        { "name": "ApiExposesNoTypesExceptProgram", "test": true, "what": "An architecture test that fails when an endpoint class or request type is public." },
         { "name": "Endpoint tests over HTTP", "test": false, "what": "Integration tests call every endpoint and check the success response and each declared error response." }
       ],
       "sources": [{ "label": "API rules", "path": "src/Api/AGENTS.md" }]
@@ -65,8 +67,8 @@
       "seoTitle": "Domain and application layer rules for AI coding agents",
       "description": "Rules that keep business logic in the domain and use cases in the application layer when an AI agent writes the code, with tests that enforce the boundaries.",
       "about": ["Clean Architecture", "Domain model", "Use cases", "Dependency rule", "TimeProvider", "AI coding agents"],
-      "reviewed": "2026-11-12",
-      "reviewedLabel": "November 12, 2026",
+      "reviewed": "2026-12-15",
+      "reviewedLabel": "December 15, 2026",
       "question": "How do you keep business rules in the domain when an AI agent writes the code?",
       "answer": "Make the domain a project with no dependencies, let entities guard their own rules so they cannot be in an invalid state, keep use cases in an application layer that depends only on the domain, and let architecture tests fail the build when a dependency points the wrong way.",
       "takeaways": [
@@ -76,9 +78,13 @@
         "Use cases return DTOs, never entities, and define the interfaces that Infrastructure implements."
       ],
       "enforcedBy": [
-        { "name": "DomainUsesNoOtherLayerAndNoFramework", "test": true, "what": "An architecture test that fails when the domain depends on another layer, EF Core, ASP.NET Core, or Microsoft.Extensions." },
+        { "name": "DomainUsesNoOtherLayerAndNoFramework", "test": true, "what": "An architecture test that fails when the domain uses any assembly that is not part of .NET itself." },
         { "name": "ApplicationDoesNotUseInfrastructureApiOrFrameworks", "test": true, "what": "An architecture test that fails when the application layer depends on Infrastructure, the API, EF Core, or ASP.NET Core." },
-        { "name": "DomainTypesHaveNoPublicSetters", "test": true, "what": "An architecture test that fails when a domain type has a public setter. Init-only properties are allowed." }
+        { "name": "ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions", "test": true, "what": "An architecture test that fails when the application layer uses any other package." },
+        { "name": "DomainTypesHaveNoPublicSetters", "test": true, "what": "An architecture test that fails when a domain type has a public setter. Init-only properties are allowed." },
+        { "name": "DomainClassesHaveNoPublicConstructors", "test": true, "what": "An architecture test that fails when a domain class can be created without its factory method. Records are left out." },
+        { "name": "DomainUsesDateTimeOffsetForPointsInTime", "test": true, "what": "An architecture test that fails when domain code uses DateTime." },
+        { "name": "DomainHasNoAsyncCode", "test": true, "what": "An architecture test that fails when domain code uses Task or ValueTask." }
       ],
       "sources": [
         { "label": "Domain rules", "path": "src/Domain/AGENTS.md" },
