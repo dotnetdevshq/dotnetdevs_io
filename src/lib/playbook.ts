@@ -1,5 +1,6 @@
 import playbookData from '@/content/playbook.json';
 import rulesData from '@/content/playbook-rules.json';
+import type { WrittenSection } from '@/lib/content';
 
 export type PlaybookCheck = { name: string; test: boolean; what: string };
 export type PlaybookSource = { label: string; path: string };
@@ -7,10 +8,13 @@ export type PlaybookPage = {
   slug: string; title: string; shortTitle: string; seoTitle: string; description: string; about: string[];
   reviewed: string; reviewedLabel: string; question: string; answer: string;
   takeaways: string[]; enforcedBy: PlaybookCheck[]; sources: PlaybookSource[];
+  // Optional: a short opener under the title and written sections between the answer and the checks.
+  // Only the Foundations page uses them; the layer pages are the answer, the checks, and the rule file.
+  intro?: string; sections?: WrittenSection[];
 };
 
 export const playbook = playbookData;
-export const playbookPages: PlaybookPage[] = playbookData.pages;
+export const playbookPages = playbookData.pages as unknown as PlaybookPage[];
 export const playbookPageBySlug = (slug: string) => playbookPages.find(page => page.slug === slug);
 
 // The rule files are a snapshot of the playbook repository at one commit,
