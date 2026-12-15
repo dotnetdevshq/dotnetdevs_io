@@ -6,7 +6,7 @@ import { site, validDestination } from '@/lib/site';
 import { mediaKit } from '@/lib/content';
 
 export const metadata: Metadata = pageMetadata('/sponsor/', 'Sponsor dotnetdevs.io',
-  `Reach C# and .NET developers through ${site.newsletter.title} and the .NET Developers community channels.`);
+  `Sponsor ${site.newsletter.title} and the .NET Developers social channels to reach C# and .NET developers. See audience stats, ad placements and contact details.`);
 
 export default function SponsorPage() {
   const contact = validDestination(site.contact.url, true) ? site.contact.url! : null;

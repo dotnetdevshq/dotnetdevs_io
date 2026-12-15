@@ -16,7 +16,7 @@ for (const file of ['404.html', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'log
 for (const route of ['jobs', 'creators', 'blog', 'tools', 'roadmaps']) assert(!existsSync(`out/${route}`), `Prototype route exported: ${route}`);
 const png = readFileSync('out/social-card.png');
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
-for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'playbook', 'posts', 'about', 'privacy', 'terms']) {
+for (const route of ['newsletter', 'links', 'sponsor', 'guides', 'playbook', 'articles', 'about', 'privacy', 'terms']) {
   assert(existsSync(`out/${route}/index.html`), `Missing page: /${route}/`);
   const page = readFileSync(`out/${route}/index.html`, 'utf8');
   assert(page.includes(`rel="canonical" href="${new URL(`/${route}/`, config.canonicalUrl).href}"`), `/${route}/ canonical missing`);
@@ -59,10 +59,33 @@ for (const layer of playbook.pages) {
   for (const heading of headings) assert(page.includes(`>${heading}</h3>`), `/playbook/${layer.slug}/ is missing the rule section "${heading}"`);
   for (const check of layer.enforcedBy) if (check.test) assert(allRules.includes(check.name), `/playbook/${layer.slug}/ names the test ${check.name}, which no synced rule file mentions`);
 }
-const posts = JSON.parse(readFileSync('src/content/posts.json', 'utf8'));
-const postsPage = readFileSync('out/posts/index.html', 'utf8');
-for (const post of posts) {
-  assert(existsSync(`out${post.image}`), `Missing post image ${post.image}`);
-  assert(postsPage.includes(`href="${escape(post.source.url)}"`), `Posts page missing source for ${post.slug}`);
+assert(!existsSync('out/posts'), 'The posts page was removed; nothing should be exported under /posts/');
+const articles = JSON.parse(readFileSync('src/content/articles.json', 'utf8'));
+const articleIndex = readFileSync('out/articles/index.html', 'utf8');
+for (const article of articles) {
+  assert(articleIndex.includes(`href="/articles/${article.slug}/"`), `Articles index missing ${article.slug}`);
+  const page = readFileSync(`out/articles/${article.slug}/index.html`, 'utf8');
+  assert.equal([...page.matchAll(/<h1\b/g)].length, 1, `Article ${article.slug} needs one h1`);
+  for (const item of article.items) {
+    assert(item.links.length > 0, `Article ${article.slug}: ${item.name} needs a project link`);
+    for (const link of item.links) assert(page.includes(`href="${escape(link.url)}"`), `Article ${article.slug} page missing ${link.url}`);
+  }
+  for (const url of article.furtherReading) {
+    assert(linkUrls.has(url), `Article ${article.slug} further reading is missing from links.json: ${url}`);
+    assert(page.includes(`href="${escape(url)}"`), `Article ${article.slug} page missing ${url}`);
+  }
 }
-console.log('Export verified: static links, metadata, 1200×630 sharing image, assets, and no prototype or preview content.');
+// Code samples: every language must be one the highlighter knows (codeLanguages in src/lib/highlight.ts),
+// and highlighted samples must reach the page as spans.
+const codeLanguages = JSON.parse(readFileSync('src/lib/highlight.ts', 'utf8').match(/codeLanguages = (\[[^\]]*\])/)[1].replaceAll("'", '"'));
+const writtenGuides = JSON.parse(readFileSync('src/content/written-guides.json', 'utf8'));
+const samples = [
+  ...articles.flatMap(article => article.items.flatMap(item => item.setup.map(block => ({ where: `Article ${article.slug}: ${item.name}`, language: block.language, page: `out/articles/${article.slug}/index.html` })))),
+  ...writtenGuides.flatMap(guide => guide.sections.flatMap(section => section.blocks.filter(block => 'code' in block)
+    .map(block => ({ where: `Guide ${guide.slug}: ${section.id}`, language: block.language, page: `out/guides/${guide.slug}/index.html` })))),
+];
+for (const sample of samples) {
+  assert(codeLanguages.includes(sample.language), `${sample.where} uses code language "${sample.language}"; use one of ${codeLanguages.join(', ')}`);
+  if (sample.language !== 'text') assert(readFileSync(sample.page, 'utf8').includes(`data-language="${sample.language}"`), `${sample.where}: ${sample.language} sample not highlighted on the page`);
+}
+console.log('Export verified: static links, metadata, 1200×630 sharing image, assets, code sample languages, and no prototype or preview content.');

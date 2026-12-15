@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { topic } = await params;
   const info = topics[topic];
-  return info ? pageMetadata(`/links/${topic}/`, `${info.label} links for .NET developers`, info.description) : {};
+  return info ? pageMetadata(`/links/${topic}/`, `${info.label} links for .NET developers`, info.metaDescription) : {};
 }
 
 export default async function TopicPage({ params }: Props) {

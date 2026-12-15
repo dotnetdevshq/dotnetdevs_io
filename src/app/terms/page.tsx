@@ -22,13 +22,13 @@ export default function TermsPage() {
         <p className="lead">These terms apply to the website {site.brand}, run by {legal.owner}. By using the site you agree to them. They are short on purpose.</p>
 
         <h2 id="what">What this site is</h2>
-        <p>{site.brand} is a free resource for C# and .NET developers. It holds the archive of {site.newsletter.title}, a library of articles chosen by hand, reading guides, and visual posts from our social channels. No account is needed to use it.</p>
+        <p>{site.brand} is a free resource for C# and .NET developers. It holds the archive of {site.newsletter.title}, a library of articles chosen by hand, reading guides, and our own articles. No account is needed to use it.</p>
 
         <h2 id="third-party">Links to other people&apos;s work</h2>
         <p>Most links on this site lead to articles, documentation, videos and tools published by other people and companies. That work belongs to its authors and publishers, and we credit and link to the original wherever we know the author. We do not control those sites and are not responsible for their content, availability or privacy practices. If you are an author and want a link removed or a credit corrected, write to {contact} and we will fix it.</p>
 
         <h2 id="our-content">Our own content</h2>
-        <p>Summaries, notes, guide introductions, visual posts and the site design are the work of {site.brand}. Notes in the library are labeled as our commentary. You are welcome to quote short parts with a link back to the page. Please ask before republishing larger parts or the visual posts.</p>
+        <p>Summaries, notes, guide introductions, articles and the site design are the work of {site.brand}. Notes in the library are labeled as our commentary. You are welcome to quote short parts with a link back to the page. Please ask before republishing larger parts or whole articles.</p>
 
         <h2 id="sponsored">Sponsored content</h2>
         <p>{site.brand} is funded partly by sponsors. Sponsored placements in the newsletter and on our channels are always labeled as sponsored. Sponsor placements are not added to the article library. More detail is in the <Link href="/about/#editorial">editorial and sponsorship policy</Link>.</p>

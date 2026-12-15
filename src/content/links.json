@@ -1,5 +1,651 @@
 [
  {
+  "title": "Check both December patches for ASP.NET and IIS",
+  "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/",
+  "author": "Jeremiah Jasmin and Microsoft Security Research",
+  "issue": 39,
+  "topics": [
+   "security",
+   "aspnet-core"
+  ],
+  "note": "Microsoft is tracking exploitation of two separate flaws: CVE-2026-142748 in ASP.NET, fixed by the December 8 .NET Framework update, and CVE-2026-105519 in IIS, fixed by the December 10 out-of-band update. The IIS update does not replace the .NET Framework fix, so affected servers need both. Both need a full reboot, which can come once after installing the two; restarting IIS or recycling app pools is not enough."
+ },
+ {
+  "title": "Why a transactional outbox can publish the same order twice",
+  "url": "https://irina.codes/exactly-once-delivery-is-sometimes-a-myth/",
+  "author": "Irina Dominte",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "If the relay publishes a message and crashes before marking the outbox row as sent, it publishes the same message again on the next poll. Irina follows that second delivery into the handler: record the message ID in the same transaction as the database change, and pass the same idempotency key on every attempt to a payment provider that supports it."
+ },
+ {
+  "title": "What to write down when you choose a queue",
+  "url": "https://codeopinion.com/architecture-decision-records-ai-agents/",
+  "author": "Derek Comartin",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "A service sends messages to a worker that calls a legacy system, and from the code alone the queue looks unnecessary. In Derek's example the legacy system limits throughput, so the queue lets the team throttle calls to it. That reason, and what would have to change before direct calls made sense, is what belongs in an architecture decision record."
+ },
+ {
+  "title": "Three NuGet packages to check after updating .NET",
+  "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/",
+  "author": "Jamshed Damkewala, Rahul Bhandari and Tara Overfield",
+  "issue": 39,
+  "topics": [
+   "releases",
+   "security"
+  ],
+  "note": "The December servicing releases are .NET 10.0.16 and .NET 11.0.1. Apps that use Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose or System.Net.Http.WinHttpHandler, which ship outside the shared framework, need those packages updated to the patched version, then a rebuild and redeploy."
+ },
+ {
+  "title": "Find the field that broke a unique constraint in EF Core 11",
+  "url": "https://www.giorgi.dev/entity-framework/entityframework-exceptions-11/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 39,
+  "topics": [
+   "data"
+  ],
+  "note": "With EntityFramework.Exceptions 11, ConstraintProperties on a UniqueConstraintException says which field caused the duplicate, so a form with two unique fields can point to the right one. The library matches the database error against the EF Core model, so an index created only through raw SQL can be missed, and on SQLite the properties are not filled in, so keep a fallback message."
+ },
+ {
+  "title": "What happens when the fifth insert fails?",
+  "url": "https://dotnettips.com/2026/12/09/boost-your-net-projects-with-spargine-linq-to-db-collection-writes-transactions-and-queries/",
+  "author": "David McCarter",
+  "issue": 39,
+  "topics": [
+   "data"
+  ],
+  "note": "Spargine's InsertCollectionAsync passes a collection to LINQ to DB in one call but inserts the items one by one, so if the fifth fails the first four may already be saved. Wrapping related writes in ExecuteInTransactionAsync makes them succeed or fail together, and that fifth-row failure makes a good integration test for an all-or-nothing import."
+ },
+ {
+  "title": "When an ASP.NET Core form fails behind a load balancer",
+  "url": "https://khalidabuhakmeh.com/posts/fix-antiforgery-token-not-provided-aspnet-core/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 39,
+  "topics": [
+   "aspnet-core",
+   "security"
+  ],
+  "note": "A form loads from one instance and posts back to another, which cannot decrypt the antiforgery token. Khalid walks through the checks for Razor forms and JavaScript requests. If the failures started when a replica was added, make sure every instance shares a persistent Data Protection key ring and uses the same application name."
+ },
+ {
+  "title": "What the C# 15 compiler does with an extension indexer",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-popping-the-hood-on-extension-indexers-and-finding-a-static-method-4i74",
+  "author": "Giorgi Kobaidze",
+  "issue": 39,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Decompiling the JsonElement string indexer from his previous post shows that each pair of brackets becomes a call to a static get_Item method on the extension class, with the receiver as its first argument. The result of one call feeds the next, and the original JsonElement type is left unchanged."
+ },
+ {
+  "title": "Run the same business rule in C# and Go",
+  "url": "https://habr.com/en/articles/1117268/",
+  "author": "va-nekrasov",
+  "issue": 39,
+  "topics": [
+   "testing",
+   "csharp"
+  ],
+  "note": "When two services evaluate the same user-editable Common Expression Language (CEL) rule, they should agree. The author generates valid CEL expressions and compares a C# implementation with Go's cel-go. In one case, long.MinValue used as a floating-point list index made Go report an error while the C# library returned an empty optional, which led to a fix."
+ },
+ {
+  "title": "A headless browser you can install from NuGet",
+  "url": "https://www.meziantou.net/exploring-meziantou-framework-running-a-browser-engine-in-dotnet.htm",
+  "author": "Gérald Barré",
+  "issue": 39,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "Meziantou.Framework.WebPlatform loads HTML, applies CSS and calculates layout inside the .NET process, with companion packages for JavaScript, screenshots and PDF output. Gérald's example types a name into a text box, clicks a button and reads the greeting that JavaScript writes back."
+ },
+ {
+  "title": "Run and debug unit tests in Rider's WSL Native mode",
+  "url": "https://blog.jetbrains.com/dotnet/2026/12/07/rider-263-1/",
+  "author": "Alexander Kurakin",
+  "issue": 39,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "Rider could already open a solution in WSL Native mode, but running a test could fail because the IDE looked for dotnet at a path that existed only inside Linux. Rider 2026.3.1 adds test discovery, running and debugging in that mode, including Microsoft Testing Platform. Native mode is still labelled beta."
+ },
+ {
+  "title": "Turn a shipping complaint into a typed C# result",
+  "url": "https://antondevtips.com/blog/getting-started-with-microsoft-extensions-ai-in-dotnet",
+  "author": "Anton Martyniuk",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "Anton builds a support assistant for shipment questions with Gemini and Microsoft.Extensions.AI. He starts with an IChatClient request, adds streaming, then uses structured output to get a C# type holding the shipment number, the problem and the urgency."
+ },
+ {
+  "title": "Keep a conversation going with a remote A2A agent",
+  "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+  "author": "Sergey Menshykh",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "Passing the same AgentSession to both RunAsync calls lets a remote agent know which contract a follow-up question refers to. The example also discovers the agent's capabilities through its agent card. The Microsoft.Agents.AI.A2A package is now a release candidate."
+ },
+ {
+  "title": "Can your data grid handle the next 100,000 customers?",
+  "url": "https://devblogs.microsoft.com/visualstudio/anticipating-complexity-without-overengineering-your-net-applications/",
+  "author": "James Rempt",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "A grid that sorts and filters a few hundred rows in the browser may need the database to do that work as the data grows. James suggests testing server-side paging and filtering with a representative dataset before committing to a grid component. A quick check: sort by last name, open page two, and see whether the grid asks the server for that page or loads every record first."
+ },
+ {
+  "title": "Find a Christmas action movie in Jellyfin without knowing its title",
+  "url": "https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/",
+  "author": "Luis Quintanilla",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "A thin Jellyfin plugin calls a separate .NET service that uses Ollama embeddings and Qdrant to match a description against metadata and transcripts. For books, several pages and the description can match the same query, so the service keeps the best hit per item, and when a scanned page wins the result includes its page number."
+ },
+ {
+  "title": "10 open source libraries every .NET developer should know",
+  "url": "https://dotnetdevs.io/articles/top-open-source-dotnet-libraries/",
+  "author": "Levan Jintcharadze",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "One library for each of ten common jobs, from structured logging with Serilog to integration testing with Testcontainers, each with its license, current version, setup, a short example and a trade-off. One example: Dapper sends C# strings to SQL Server as nvarchar by default, which can stop a varchar column's index from being used, and the article shows how to match the parameter type with DbString."
+ },
+ {
+  "title": "10 MCP servers worth setting up for .NET development",
+  "url": "https://dotnetdevs.io/articles/top-mcp-servers-for-dotnet-development/",
+  "author": "Levan Jintcharadze",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Start from a task your coding agent gets wrong in your project: the NuGet server can check compatible package versions, and the Aspire server gives the agent traces and logs from the running app. Every server adds tool descriptions to the agent's context, so enable only the ones the project needs. Setup and authentication are covered for all ten, including GitHub, Playwright and Azure DevOps."
+ },
+ {
+  "title": "Inspect an EF Core query plan at a breakpoint in Rider",
+  "url": "https://www.giorgi.dev/entity-framework/efcore-visualizer-for-rider/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 38,
+  "topics": [
+   "data",
+   "tooling",
+   "performance"
+  ],
+  "note": "Keep the old and the rewritten LINQ query in separate variables and stop at a breakpoint: EFCore Visualizer 1.0 opens a tab for each, so the plans sit side by side in Rider. For SQL Server, PostgreSQL and Oracle it uses the application's connection and transaction to collect actual row counts and timings; for SQLite it runs EXPLAIN QUERY PLAN without executing the query."
+ },
+ {
+  "title": "Read two result sets from one stored procedure in EF Core",
+  "url": "https://khalidabuhakmeh.com/posts/efcore-multiple-result-sets-with-stored-procedures/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "data"
+  ],
+  "note": "Called through SqlQueryRaw, a stored procedure that returns cats and then dogs gives back only the cats, with no exception or sign of the second set. In an EF Core 10 example Khalid takes the connection from the context and uses an ADO.NET reader, calling NextResultAsync() to move to the dogs, so both lists arrive in one round trip without the change tracker."
+ },
+ {
+  "title": "Give JsonElement a string indexer in C# 15",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-extension-indexers-or-how-to-teach-old-types-new-tricks-2epa",
+  "author": "Giorgi Kobaidze",
+  "issue": 38,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A C# 15 extension indexer lets nested JSON read as root[\"user\"][\"languages\"][0], with the built-in integer indexer handling the array. The new indexer delegates to GetProperty and throws when a property is missing, so the shorter syntax suits required fields while TryGetProperty stays the right call for optional ones."
+ },
+ {
+  "title": "Test the NuGet package your users will install",
+  "url": "https://khalidabuhakmeh.com/posts/build-and-test-a-nuget-package-locally/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "A project reference can work even when the package you plan to publish is missing a dependency. Khalid runs dotnet pack, registers a local folder as a feed in nuget.config and installs the package in a separate app. NuGet may reuse a cached copy for the same ID and version, so give each local build a new prerelease version."
+ },
+ {
+  "title": "Keep a failed write from leaving half a settings file",
+  "url": "https://dotnettips.com/2026/12/02/boost-your-net-projects-with-spargine-atomic-file-writes-and-fallback-reads/",
+  "author": "David McCarter",
+  "issue": 38,
+  "topics": [
+   "tooling"
+  ],
+  "note": "Spargine's WriteAllTextAtomic writes the new contents to a temporary file before replacing the destination, so a write that fails midway leaves the original file intact. ReadAllTextSafe returns the same fallback for a missing file and a permissions error: fine for optional preferences, but required files need the two failures told apart."
+ },
+ {
+  "title": "Route a support ticket with a typed C# result",
+  "url": "https://devblogs.microsoft.com/dotnet/build-a-decisionpowered-dotnet-agent-with-microsoft-agent-framework-and-microsoft-foundry/",
+  "author": "Bruno Capuano",
+  "issue": 38,
+  "topics": [
+   "ai"
+  ],
+  "note": "A sample .NET agent built with Microsoft Agent Framework and Foundry suggests which team should take a ticket and assigns a probability to each option, recommending manual review when no choice is clearly first. A person confirms the route, and the typed C# result keeps every alternative for the application even when only the top choice is shown."
+ },
+ {
+  "title": "The NDA clause a local model missed in an ASP.NET Core app",
+  "url": "https://www.textcontrol.com/blog/2026/12/02/private-ai-assisted-docx-editing-with-rag-in-aspnet-core/",
+  "author": "Deepika Kathiravan",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "aspnet-core"
+  ],
+  "note": "With four deviations planted in a sample NDA, a local model in an ASP.NET Core app retrieved the approved policy and caught three, missing the clause on returning information until it was asked about that clause alone. After approval the document engine applied the approved wording while keeping the heading and formatting. Both prompts belong in a test suite, since they gave different results on the same document."
+ },
+ {
+  "title": "Train a logistic regression model in a C# console app",
+  "url": "https://visualstudiomagazine.com/articles/2026/12/02/binary-classification-via-logistic-regression-with-newton-raphson-training-using-csharp.aspx?p=1",
+  "author": "James McCaffrey",
+  "issue": 38,
+  "topics": [
+   "ai",
+   "csharp"
+  ],
+  "note": "A binary classifier learns its weights step by step, from encoding the input data to each Newton-Raphson update, stopping after eight iterations once the largest weight change is small. It classifies 169 of 200 training examples and 29 of 40 held-out ones: the weights stopped changing, yet more than a quarter of the new examples were still wrong."
+ },
+ {
+  "title": "Build a static site with ASP.NET Core and Razor",
+  "url": "https://khalidabuhakmeh.com/posts/bevel-static-site-generator-for-aspnet-core/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 38,
+  "topics": [
+   "aspnet-core"
+  ],
+  "note": "Bevel loads a folder of Markdown posts into typed C# objects at build time, so an article page, a tag archive and an RSS feed share the same author, date and tag data. Routes map to Razor components with MapStatic; during development the site runs as an ASP.NET Core app, and an export command writes files for static hosting."
+ },
+ {
+  "title": "Trace GitHub repository access back to an Entra ID group",
+  "url": "https://damienbod.com/2026/12/01/onboarding-a-new-ghe-team-organisation-using-entra-id-groups/",
+  "author": "Damien Bowden",
+  "issue": 38,
+  "topics": [
+   "security"
+  ],
+  "note": "When a new team member is in the right Entra ID group but still cannot reach a repository, start by checking whether SCIM has synchronized the group and its members to GitHub Enterprise. Once the group shows under External Groups it can be linked to a GitHub team, and that team's repository permissions decide the member's access."
+ },
+ {
+  "title": "Ship two Visual Studio extension builds under one listing",
+  "url": "https://devblogs.microsoft.com/visualstudio/a-new-compatibility-model-for-visual-studio-extensions/",
+  "author": "Mark Downie and Tina Schrepfer",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "releases"
+  ],
+  "note": "New build tooling lets one extension project target both the Visual Studio 18.12 SDK and 17.14 and produce a package for each. Both share a single Marketplace listing, and Visual Studio picks the compatible build at install and applies the same rule to updates, so users on either version keep a working extension."
+ },
+ {
+  "title": "Find the Visual Studio setting responsible for a color change",
+  "url": "https://devblogs.microsoft.com/visualstudio/customize-visual-studio-with-our-latest-settings-updates/",
+  "author": "Ruben Rios",
+  "issue": 38,
+  "topics": [
+   "tooling",
+   "releases"
+  ],
+  "note": "The November update moves Fonts and Colors into a searchable grid, and changes made there also land in settings.json, where they can be reviewed, shared or reverted. A new Keyboard Shortcuts editor in the same place, for now in the Insiders build, lets you search commands and see current bindings before reassigning keys."
+ },
+ {
+  "title": "How two Comic Chat releases ended up with the same version number",
+  "url": "https://devblogs.microsoft.com/oldnewthing/20261130-05/?p=112904/",
+  "author": "Raymond Chen",
+  "issue": 38,
+  "topics": [
+   "tooling"
+  ],
+  "note": "When Microsoft released the Comic Chat source, a reader noticed that both the prerelease and the final 1.0 build identified themselves internally as Beta 2, because a step on the release checklist had been missed. A repository can point to the exact commit behind a build, but the version users see is whatever the build wrote into the package."
+ },
+ {
+  "title": "Java4Shell updates for Rider, ReSharper and the JetBrains Toolbox App",
+  "url": "https://blog.jetbrains.com/security/2026/11/java4shell-vulnerability/",
+  "author": "Yuriy Artamonov",
+  "issue": 37,
+  "topics": [
+   "security",
+   "tooling"
+  ],
+  "note": "Java4Shell (CVE-2026-114938) affects the OpenJDK runtime bundled with JetBrains tools on x86-64 machines that support AVX-512 VBMI. On the 2026.3 line the mitigation ships in Rider and ReSharper 2026.3.0.2, Gateway 2026.3.0.1 and Toolbox App 3.9.2. The IDE updates do not cover a separate JVM started by Gradle, Maven or a test runner, so check that JDK against its vendor's advisory too."
+ },
+ {
+  "title": "Extract a document and keep track of where each result came from",
+  "url": "https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/",
+  "author": "Luis Quintanilla",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "data"
+  ],
+  "note": "The DocumentExtractionClient preview gives .NET applications a common way to read text, tables and images while keeping references to their source. Running the same book through an in-process PDF parser and a vision provider shows what each can recover: a scanned copy has no text layer for the parser to read. A useful comparison before committing documents to an ingestion pipeline."
+ },
+ {
+  "title": "What to check when upgrading a .NET MAUI app to 11",
+  "url": "https://www.infoq.com/news/2026/11/dotnet-maui-11-coreclr-hotreload/",
+  "author": "Edin Kapić",
+  "issue": 37,
+  "topics": [
+   "clients",
+   "releases"
+  ],
+  "note": "CoreCLR is now the default runtime on Android, iOS and Mac Catalyst. Two changes belong in upgrade testing: Android's minimum API level rises from 21 to 24, and on iOS the Appearing event now fires before a page is pushed, so code that needs navigation to finish can use NavigatedTo. Incremental XAML Hot Reload arrives in preview."
+ },
+ {
+  "title": "Read a live call stack with .NET 11 Runtime Async",
+  "url": "https://blog.elmah.io/new-in-net-11-faster-asp-net-core-apis-with-runtime-async/",
+  "author": "Ali Hamza Ansari",
+  "issue": 37,
+  "topics": [
+   "performance",
+   "csharp"
+  ],
+  "note": "Compares the live call stacks of two small console projects: with Runtime Async enabled, the compiler-generated builder frames disappear and application methods are easier to follow. The .NET 11 runtime libraries already use it, while opting your own code in is still a preview. Throughput gains for an ASP.NET Core endpoint are something to measure on your own workload."
+ },
+ {
+  "title": "Four .NET 11 experiments to take back to your team",
+  "url": "https://dev.to/playfulprogramming/the-net-11-changes-id-try-first-after-net-conf-2026-2a7l",
+  "author": "Emanuele Bartolesi",
+  "issue": 37,
+  "topics": [
+   "releases",
+   "performance"
+  ],
+  "note": "Turns .NET Conf demos into questions you can test on a familiar project, such as how many bytes a warmed-up async cache hit allocates and how long a rebuild takes after a one-line edit. Other examples cover C# 15 unions and Blazor validation. The single-file rebuild is the easiest place to start, since it needs very little work to establish a baseline."
+ },
+ {
+  "title": "What F# discriminated unions can express that C# unions make awkward",
+  "url": "https://www.planetgeek.ch/2026/11/26/unions-vs-discriminated-unions-in-net/",
+  "author": "Urs Enzler",
+  "issue": 37,
+  "topics": [
+   "csharp",
+   "architecture"
+  ],
+  "note": "When two outcomes both carry a string, an F# discriminated union names each case, while a C# type union matches on the type, so each string needs its own wrapper type to keep the two meanings apart. Also covers cases with no payload and nested data. A good prompt for reviewing a switch in an existing domain model."
+ },
+ {
+  "title": "Give an order-status hierarchy a known set of cases",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-closed-hierarchies-the-members-only-club-for-your-classes-58dc",
+  "author": "Giorgi Kobaidze",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Starts from an OrderStatus switch and the fallback arm you need when another assembly could add a subclass. The C# 15 closed modifier restricts direct subclasses to the defining assembly, so the compiler can check whether a switch covers them. For library authors: the restriction applies one level at a time, so a consumer can still derive from an unsealed subclass."
+ },
+ {
+  "title": "Where a labeled continue goes after the C# compiler sees it",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-popping-the-hood-on-labeled-loops-and-finding-no-labels-at-all-4ci0",
+  "author": "Giorgi Kobaidze",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "C# 15 lets an inner loop name the outer loop directly, as in continue nextOrder;. Opening the compiled example in ILSpy shows that the IL keeps only a branch to the outer loop's continuation point, which explains why a decompiler can show a plain break for code originally written with a labeled continue."
+ },
+ {
+  "title": "Put model and MCP traffic behind Azure AI Gateway",
+  "url": "https://www.infoq.com/news/2026/11/azure-ai-gateway-ga/",
+  "author": "Steef-Jan Wiggers",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "releases"
+  ],
+  "note": "Azure AI Gateway is generally available as a standalone service: applications call a model alias while the gateway handles authentication, routing and failover across providers, and it can expose MCP servers through a common endpoint with access policies. Explains how it fits with Azure API Management. Policy-based routing is available now; the Model Router remains in preview."
+ },
+ {
+  "title": "Give a coding agent current C# 15 and .NET 11 examples",
+  "url": "https://antondevtips.com/blog/i-taught-claude-dotnet-11",
+  "author": "Anton Martyniuk",
+  "issue": 37,
+  "topics": [
+   "ai",
+   "csharp"
+  ],
+  "note": "After Claude proposed a workaround for something .NET 11 already supported, Anton wrote four skills covering C# 15, ASP.NET Core 11 and EF Core 11. The union skill names the target framework, the syntax to use and the older projects where it would fail to compile. Give the agent the same task with and without the skills and build both answers against the SDK your project targets."
+ },
+ {
+  "title": "Follow a slow shopping cart through Aspire, Redis and the catalog",
+  "url": "https://www.meziantou.net/following-a-slow-request-across-services-with-aspire-and-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 37,
+  "topics": [
+   "aspire",
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "A storefront makes a catalog call for every cart line even after the cache should be warm. The agent finds the faulty expiration setting but misreads it as 600 milliseconds: the Redis cache provider truncates durations to whole seconds, so the entry effectively expires immediately. Parallelizing the catalog calls would have left that bug in place."
+ },
+ {
+  "title": "Where a 371 ms request spent its time after a 2 ms query",
+  "url": "https://www.meziantou.net/adding-custom-opentelemetry-spans-so-an-ai-agent-can-see-inside-a-request.htm",
+  "author": "Gérald Barré",
+  "issue": 37,
+  "topics": [
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "Custom spans around the in-memory search phases, with a count of products examined, show ranking and counting enumerating the same lazy sequence twice: 300,000 match evaluations over 150,000 products. A span per item fills the exporter queue and drops the spans you need, while a count on a phase span answers the question with far less overhead."
+ },
+ {
+  "title": "50 practical improvements for projects staying on .NET 10",
+  "url": "https://codewithmukesh.com/blog/dotnet-10-tips/",
+  "author": "Mukesh Murugan",
+  "issue": 37,
+  "topics": [
+   "aspnet-core",
+   "data",
+   "architecture"
+  ],
+  "note": "Works well as a code-review companion: follow a list endpoint from HTTP to SQL and check that it passes the cancellation token, selects only the columns in the response and paginates the result. Also covers startup validation for configuration, consistent API errors with ProblemDetails and named EF Core query filters, most small enough for the next pull request."
+ },
+ {
+  "title": "Why a take-home .NET assessment deserves a dependency review",
+  "url": "https://www.darkreading.com/threat-intelligence/attackers-net-developers-poisoned-job-assessments",
+  "author": "Elizabeth Montalbano",
+  "issue": 37,
+  "topics": [
+   "security"
+  ],
+  "note": "Socket researchers identified 13 malicious NuGet packages linked to fake hiring exercises for Windows .NET developers, several posing as WPF or WinUI controls; building or running the supplied project could trigger them. Verify the recruiter, inspect project files and package build targets before the first build, and use an isolated environment. The article links to Socket's original report."
+ },
+ {
+  "title": "Teach the C# compiler when a successful lookup returns a value",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-nullable-reference-types/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 37,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A guide to nullable reference types that goes from #nullable enable to a familiar API design problem: a TryGet method that writes to an out string? parameter. [NotNullWhen(true)] tells the compiler the value is safe in the successful branch, so callers need no extra check or !. Also explains where runtime validation still belongs for external input."
+ },
+ {
+  "title": "Aspire 17: a closer look at the tools you use every day",
+  "url": "https://aspire.dev/whats-new/aspire-17/",
+  "author": "Aspire Team",
+  "issue": 36,
+  "topics": [
+   "aspire",
+   "releases",
+   "tooling"
+  ],
+  "note": "Aspire 17 updates the dashboard, CLI and deployment tooling: redesigned resource views, a new Terminals page, and resource graphs you can export as Mermaid for documentation. Kubernetes deployment packages are now stable with Helm 4 support, while Go AppHosts and the tray companion remain in preview. Start with the dashboard changes and review the breaking changes before upgrading an AppHost."
+ },
+ {
+  "title": "Stage your NuGet packages before making them public",
+  "url": "https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/",
+  "author": "Jon Douglas and James Parsons",
+  "issue": 36,
+  "topics": [
+   "tooling",
+   "security"
+  ],
+  "note": "Staged publishing separates uploading a package to NuGet.org from releasing it, so you can inspect validation results and metadata and promote it when ready. Stage-only credentials let a pipeline upload without permission to publish. Staged packages cannot be restored, even by their owners, and promoting a group is not atomic, so testing still happens before promotion."
+ },
+ {
+  "title": "Get started with union types in C# 15",
+  "url": "https://antondevtips.com/blog/union-types-in-csharp-15-the-most-awaited-feature-in-6-years",
+  "author": "Anton Martyniuk",
+  "issue": 36,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Starts from a payment that can take several forms, each with its own data: union types make that fixed set explicit, and the compiler can warn when a switch expression misses a case. The walkthrough covers declarations, pattern matching, closed hierarchies, JSON serialization and ASP.NET Core. Follow one example through declaration, consumption and serialization before changing an existing domain model."
+ },
+ {
+  "title": "Do union types replace the Result pattern?",
+  "url": "https://milanjovanovic.tech/blog/csharp-union-types-vs-result-pattern",
+  "author": "Milan Jovanović",
+  "issue": 36,
+  "topics": [
+   "csharp",
+   "architecture"
+  ],
+  "note": "Uses a booking example to compare a Result built as a union of T and Error with giving each failure its own type. A single Error type keeps the familiar shape but leaves individual failure codes outside the compiler's exhaustiveness checks. CS8509 is normally a warning, so teams that want missing switch cases to fail the build need to configure that."
+ },
+ {
+  "title": "Find a slow request with Aspire telemetry and an AI agent",
+  "url": "https://www.meziantou.net/finding-slow-requests-with-aspire-and-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "aspire",
+   "observability",
+   "performance",
+   "ai"
+  ],
+  "note": "Builds an orders API with PostgreSQL and a load generator, then gives an agent access to Aspire's telemetry to investigate latency. The MCP response can omit the large trace the investigation needs, but the Aspire CLI exposes enough to find it and inspect its spans. Comparing a slow request with a fast one gives the agent evidence before it reaches for the source code."
+ },
+ {
+  "title": "What NDepend found while testing an AI code analysis tool",
+  "url": "https://blog.ndepend.com/45-real-bugs-found-in-open-source-net-code-while-testing-ndepend-ai/",
+  "author": "NDepend Team",
+  "issue": 36,
+  "topics": [
+   "tooling",
+   "testing",
+   "ai"
+  ],
+  "note": "NDepend reports finding 45 bugs across Jellyfin, Flow Launcher, Spectre.Console and eShopOnWeb while testing NDepend.AI, with linked reports and concrete failures such as retry logic that still throws after a retry succeeds. The testing discussion matters when agents write tests: a test can preserve incorrect behavior if it simply follows the implementation."
+ },
+ {
+  "title": "Run local models from a .NET application on Windows",
+  "url": "https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/",
+  "author": "Luis Quintanilla",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "Llama on Windows, from Hugging Face and the llama.cpp team, downloads and runs models locally; this connects a C# file-based app to its local OpenAI-compatible endpoint through IChatClient, with streaming responses and tool calls. Despite the name, it is not limited to Meta's Llama models; model choice depends on what it supports and what your machine can run."
+ },
+ {
+  "title": "Trace a memory leak back to the objects keeping it alive",
+  "url": "https://www.meziantou.net/finding-a-memory-leak-in-a-dotnet-dump-with-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "observability",
+   "ai"
+  ],
+  "note": "Large objects in a heap dump are a clue, not proof of a leak. The investigation follows retained objects back to their roots and connects them with memory counters and a later dump, leading to an unbounded static cache. The sequence is the lesson: establish growth, identify what remains alive, then explain why the garbage collector cannot reclaim it."
+ },
+ {
+  "title": "Build a chat feature with Microsoft.Extensions.AI",
+  "url": "https://blog.elmah.io/building-ai-features-in-net-with-microsoft-extensions-ai/",
+  "author": "Ali Hamza Ansari",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "A console chat application built around IChatClient, using Groq through an OpenAI-compatible connection, keeping conversation history and streaming responses. Pairs well with the local-model walkthrough from the same issue, since the application code works through the same interface wherever the model runs. A small starting point for the request-and-response flow."
+ },
+ {
+  "title": "Diagnose thread pool starvation when CPU usage looks fine",
+  "url": "https://www.meziantou.net/diagnosing-thread-pool-starvation-from-a-dotnet-dump-with-an-ai-agent.htm",
+  "author": "Gérald Barré",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "observability",
+   "ai"
+  ],
+  "note": "Combines runtime counters with a dump to show how blocked workers and queued work reveal thread pool starvation in an app that is unresponsive while the CPU has room left. The cause is synchronous waits on asynchronous operations; the fix follows the call chain toward asynchronous execution, because adding workers does not remove the blocking."
+ },
+ {
+  "title": "NetWasm 0.10 improves its C# compiler for WebAssembly",
+  "url": "https://www.infoq.com/news/2026/11/NetWasm-0-10-Faster/",
+  "author": "Edin Kapić",
+  "issue": 36,
+  "topics": [
+   "performance",
+   "releases"
+  ],
+  "note": "InfoQ covers NetWasm 0.10 and the compiler work behind its reported gains, including exception handling, bounds checks, SIMD and division optimizations. The project reports beating Mono AOT in its benchmark set; those results depend on a particular runtime, hardware and workload, so treat them as a starting point for evaluation."
+ },
+ {
+  "title": "Give Claude Code access to current .NET documentation",
+  "url": "https://www.roundthecode.com/dotnet-tutorials/add-microsoft-learn-mcp-server-dotnet-claude-code",
+  "author": "David Grace",
+  "issue": 36,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Adds the Microsoft Learn MCP server to Claude Code and uses it with newer .NET APIs, with guidance in CLAUDE.md on when the agent should consult the docs. Without MCP the agent can still inspect the installed SDK; documentation is another route to an API's intended use. The instructions and the evidence the agent actually retrieves matter as much as connecting the server."
+ },
+ {
+  "title": "How AI changes the cost of building platform-specific UIs",
+  "url": "https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/",
+  "author": "David Ortinau",
+  "issue": 36,
+  "topics": [
+   "clients",
+   "ai"
+  ],
+  "note": "Uses BaristaNotes to ask whether AI-assisted native interfaces change the case for a shared UI framework, comparing a .NET MAUI app with platform-specific interfaces sharing C# code. The comparison looks beyond the first build to feature changes and verification: a faster first implementation is one input, but teams still have to keep several interfaces correct over time."
+ },
+ {
+  "title": "Copilot SDK 2.0 expands the options for hosting agents",
+  "url": "https://visualstudiomagazine.com/articles/2026/11/17/microsoft-releases-copilot-sdk-2-0-for-enterprise-ai-agents.aspx",
+  "author": "David Ramel",
+  "issue": 36,
+  "topics": [
+   "ai"
+  ],
+  "note": "Copilot SDK 2.0 introduces a shared Rust runtime with .NET among its supported languages, and moves toward hosting agents inside applications with multiple sessions and separate identity, tool and storage configuration. The hosting choices (in-process, child process or remote runtime) are the practical part; session separation is not an operating-system sandbox for untrusted code."
+ },
+ {
+  "title": "Keep the exception-handling basics close at hand",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-exception-handling-try-catch/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 36,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A reference for try/catch, finally, exception filters and custom exceptions, including rethrowing while preserving the stack trace. The examples target .NET 10 and C# 14, so they apply before a move to the latest release. Worth reading alongside the Result-pattern discussion when reviewing how an application communicates failures."
+ },
+ {
   "title": "Announcing .NET 11",
   "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
   "author": ".NET Team",
@@ -8,6 +654,136 @@
    "releases"
   ],
   "note": ".NET 11 is a Standard Term Support release with two years of support, and .NET 8 and .NET 9 reach end of support on the same day, November 10, 2026. Headline changes include C# 15 union types and closed hierarchies, a Native AOT CLI host and warm MSBuild server in the SDK, async validation and OpenAPI 3.2 in ASP.NET Core, and CoreCLR as the default runtime for .NET MAUI. Runtime Async and the Blazor AI components remain preview or experimental."
+ },
+ {
+  "title": "Explore .NET 11 and C# 15 with Anton",
+  "url": "https://antondevtips.com/blog/new-features-in-dotnet-11-and-csharp-15",
+  "author": "Anton Martyniuk",
+  "issue": 35,
+  "topics": [
+   "releases",
+   "csharp"
+  ],
+  "note": "A walkthrough of the language, runtime, libraries, ASP.NET Core and EF Core changes, with a section on breaking changes before upgrading. A more practical route through the release than the announcement lists: start with unions and closed hierarchies, then move to the areas your application uses. Read the breaking-change section alongside the examples, because that is where an upgrade plan becomes specific."
+ },
+ {
+  "title": "What .NET 11 changes for controllers and Minimal APIs",
+  "url": "https://www.roundthecode.com/dotnet-tutorials/dotnet-11-new-features",
+  "author": "David Grace",
+  "issue": 35,
+  "topics": [
+   "aspnet-core",
+   "releases"
+  ],
+  "note": "Demonstrates controller short-circuiting and union response types, then uses an email lookup to explore asynchronous validation in Minimal APIs. The examples show where the new features fit in an existing API. One boundary to note: the asynchronous validation example works in Minimal APIs, while his controller example still invokes synchronous validation, so check the behavior for the endpoint style you use."
+ },
+ {
+  "title": "Choose an approach for reading Excel files in C#",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-read-excel-file/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 35,
+  "topics": [
+   "csharp",
+   "data"
+  ],
+  "note": "Compares ExcelDataReader, ExcelMapper, ClosedXML and lower-level options, using the same data model across the examples. The choice depends on whether you need to stream rows, map them into objects, or read and edit a workbook. He also shows what parsing an .xlsx file without a library involves. A useful reference before adding the next import endpoint or background job."
+ },
+ {
+  "title": "Rider 2026.3 brings .NET 11 support and JetBrains Air",
+  "url": "https://blog.jetbrains.com/dotnet/2026/11/10/rider-2026-3-release/",
+  "author": "Michael Hawker and Alexander Kurakin",
+  "issue": 35,
+  "topics": [
+   "tooling",
+   "ai"
+  ],
+  "note": "Rider supports .NET 11 and C# 15 from launch, including help with the new language features and debugging support for Runtime Async. JetBrains Air adds a workspace for directing agents and reviewing their work inside the IDE. For teams already using coding agents, the workflow changes are the part to look at: agents can run tests through Rider's MCP integration, and local project configuration can be copied into Git worktrees."
+ },
+ {
+  "title": "Uno Platform 7.0 expands cross-platform UI options",
+  "url": "https://platform.uno/blog/uno-platform-7-0/",
+  "author": "Uno Platform Team",
+  "issue": 35,
+  "topics": [
+   "clients",
+   "releases"
+  ],
+  "note": "Uno 7.0 brings a unified rendering pipeline based on SkiaSharp 4, an experimental WebGPU option, .NET 11 support and Apple TV as a target. It also extends the use of third-party .NET MAUI controls across Uno targets, including web and Linux. The speed and size improvements over 6.7 come from the team's own benchmarks, so test your own screens and workloads."
+ },
+ {
+  "title": "November servicing: check packages as well as runtimes",
+  "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-november-2026-servicing-updates/",
+  "author": "Rahul Bhandari and Tara Overfield",
+  "issue": 35,
+  "topics": [
+   "releases",
+   "security"
+  ],
+  "note": "Collects the November 2026 security advisories, release notes and downloads for .NET, with links to the .NET Framework updates. Two details are easy to miss: one advisory requires a separate update to the System.Formats.Cbor package, and another concerns Identity scaffolding and templates, including previously generated application code. Updating an installed runtime alone does not cover every fix, so follow the remediation instructions for each advisory."
+ },
+ {
+  "title": "Use your own AI models in Visual Studio",
+  "url": "https://devblogs.microsoft.com/visualstudio/bring-your-own-model-is-now-generally-available-in-visual-studio/",
+  "author": "Praveen Sethuraman",
+  "issue": 35,
+  "topics": [
+   "tooling",
+   "ai"
+  ],
+  "note": "Bring Your Own Model is generally available in Visual Studio 18.12. You can configure multiple connections to the same provider, connect custom or local endpoints, and select an API format that matches the model service. Relevant when a team has an approved internal endpoint or wants separate work and personal configurations. GitHub sign-in is not required for BYOM, although endpoint authentication, network access and organizational policies still apply."
+ },
+ {
+  "title": "A modern C# reference to keep nearby",
+  "url": "https://khalidabuhakmeh.com/posts/csharp-cheat-sheet/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 35,
+  "topics": [
+   "csharp"
+  ],
+  "note": "A cheat sheet with examples for collections, records, pattern matching, LINQ, asynchronous code and null handling, organized for jumping to the syntax you need. The examples target .NET 10 and C# 14, so it covers everyday work and onboarding and does not include the C# 15 additions."
+ },
+ {
+  "title": "Visual Studio LTSC 18.11: a servicing choice for teams",
+  "url": "https://devblogs.microsoft.com/visualstudio/announcing-visual-studio-2026-ltsc-1811/",
+  "author": "Jamshed Damkewala",
+  "issue": 35,
+  "topics": [
+   "tooling",
+   "releases"
+  ],
+  "note": "Visual Studio 2026 LTSC 18.11 is supported through November 14, 2028 and includes the .NET 10 LTS toolsets. It is intended for organizations that need a fixed feature baseline while continuing to receive security and critical fixes; the Stable channel continues with monthly feature and quality updates. The Visual Studio 18.12 AI features belong to a different release from LTSC 18.11."
+ },
+ {
+  "title": "What changed in Visual Studio's Copilot experience",
+  "url": "https://devblogs.microsoft.com/visualstudio/copilot-in-visual-studio-just-got-a-major-upgrade/",
+  "author": "Dalia Abo Sheasha",
+  "issue": 35,
+  "topics": [
+   "tooling",
+   "ai"
+  ],
+  "note": "Visual Studio 18.12 moves Copilot Chat onto an SDK-based execution engine. You can steer it while a task is running, inspect tool results, follow subagent activity and see request costs. Microsoft reports improved results on its own C# task benchmark using the same models, so try the updated workflow on representative tasks from your codebase and review the resulting changes and tests."
+ },
+ {
+  "title": "Rider's game development update: Godot, debugging and new plugins",
+  "url": "https://blog.jetbrains.com/dotnet/2026/11/11/rider-2026-3-for-gamedev/",
+  "author": "Anna Ruban",
+  "issue": 35,
+  "topics": [
+   "tooling"
+  ],
+  "note": "A detailed walkthrough of the game development side of Rider 2026.3: a closer connection with the Godot Editor, improvements to C++ debugging, support for Unity CoreCLR Players and shared command-line argument presets. Lua and Verse plugins are available in beta. For Godot and C# work, start with debugging the current scene through the editor with Rider attached from the first frame."
+ },
+ {
+  "title": "Find .NET 8 and 9 in your container inventory",
+  "url": "https://dev.to/silpa_nallagopula_4d02cde/net-8-and-9-lose-support-on-nov-10-your-image-tags-wont-tell-you-which-pods-run-them-el9",
+  "author": "Silpa Nallagopula",
+  "issue": 35,
+  "topics": [
+   "security",
+   "tooling"
+  ],
+  "note": ".NET 8 and 9 reached end of support on November 10, 2026. This article looks at how to identify the runtime inside images whose tags only describe your application version. It uses inherited image configuration as an initial check and discusses SBOM scanning for self-contained applications. A starting point for an inventory, with coverage gaps to account for."
  },
  {
   "title": "What's new in .NET 11",
@@ -40,6 +816,124 @@
    "releases"
   ],
   "note": "Read this before upgrading. For SQL Server: the default compatibility level moves to 160 (SQL Server 2022), so older servers need UseCompatibilityLevel set explicitly, and Microsoft.Data.SqlClient 7.0 moves Entra ID authentication into a separate package. Migrate() now throws when no migrations are found, and split queries throw on concurrent modifications instead of returning empty collections. The Azure Cosmos DB provider has the most changes, including one rated high impact."
+ },
+ {
+  "title": "Outbox processing in Postgres: workers or the WAL?",
+  "url": "https://milanjovanovic.tech/blog/outbox-pattern-postgres-workers-vs-wal",
+  "author": "Milan Jovanović",
+  "issue": 34,
+  "topics": [
+   "data",
+   "architecture"
+  ],
+  "note": "Compares concurrent polling workers, LISTEN/NOTIFY and reading the Postgres write-ahead log through logical replication, publishing outbox messages to RabbitMQ and measuring latency, throughput and crash recovery. The WAL reader lowers latency in his tests but adds replication-slot management and more duplicate deliveries after a hard kill, so both approaches need idempotent consumers. The WAL implementation is a prototype with failover untested."
+ },
+ {
+  "title": "Inside DuckDB.NET's faster date appends",
+  "url": "https://www.giorgi.dev/database/duckdb-net-1-5-6-1-appender-performance/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 34,
+  "topics": [
+   "performance",
+   "data"
+  ],
+  "note": "Explains the changes behind DuckDB.NET 1.5.6.1's faster handling of dates, nullable values, enums and strings, with both compared versions on the same DuckDB engine. In one million-row timestamp benchmark, allocations fall from 2.8 GB to 93 KB. The sections on boxing, generic virtual calls and date conversion are worth reading even if DuckDB is not in your stack; the figures belong to the measured workloads."
+ },
+ {
+  "title": "Choosing a cache in .NET: FusionCache, Output Cache and the trade-offs",
+  "url": "https://antondevtips.com/blog/all-types-of-caching-in-dotnet-and-when-to-use-each-part2",
+  "author": "Anton Martyniuk",
+  "issue": 34,
+  "topics": [
+   "aspnet-core",
+   "performance"
+  ],
+  "note": "Part two of a caching guide: FusionCache and ASP.NET Core Output Cache, covering backplane invalidation across instances, serving stale values when dependencies fail, response-caching policies and tag-based eviction. The choice comes back to what you are caching, how many instances run the app and how much staleness the feature can tolerate."
+ },
+ {
+  "title": "Add Amazon S3 file storage to an ASP.NET Core API",
+  "url": "https://www.nikolatech.net/blogs/getting-started-with-amazon-s3-asp-dotnet-core",
+  "author": "Nikola Knezevic",
+  "issue": 34,
+  "topics": [
+   "aspnet-core"
+  ],
+  "note": "Upload, download and delete operations with the AWS SDK, strongly typed options and Minimal APIs. A small storage service keeps S3-specific requests out of the endpoints, and object metadata preserves the original filename for downloads. A starting point for files that must be available across instances; presigned URLs and multipart uploads are not covered."
+ },
+ {
+  "title": "Create reusable Claude skills for your .NET project",
+  "url": "https://www.roundthecode.com/dotnet-tutorials/best-way-create-claude-skills-dotnet",
+  "author": "David Grace",
+  "issue": 34,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Has Claude Code build two skills around an existing ASP.NET Core application: adding an EF Core entity and adding a Minimal API endpoint. Each skill defines its required inputs (table names, column types, string lengths), the project conventions to follow and how to verify the result."
+ },
+ {
+  "title": "Parse a heavily reused format string once",
+  "url": "https://dev.to/ssukhpinder/i-parsed-the-same-format-string-five-million-times-33n4",
+  "author": "Sukhpinder Singh",
+  "issue": 34,
+  "topics": [
+   "performance",
+   "csharp"
+  ],
+  "note": "Moves the parsing of a repeated string.Format template into a reusable CompositeFormat and compares formatting time and allocations over five million calls. Useful when a template comes from a variable or resource and sits on a measured hot path; an occasional formatting call is unlikely to justify the setup."
+ },
+ {
+  "title": "Smooth noisy data with a C# kernel implementation",
+  "url": "https://visualstudiomagazine.com/articles/2026/11/03/data-smoothing-with-the-nadaraya-watson-kernel-technique-using-c-sharp.aspx",
+  "author": "James McCaffrey",
+  "issue": 34,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Demonstrates Nadaraya-Watson kernel smoothing, which estimates values from a weighted average of observations. The C# example uses a radial basis function to weight similar inputs more heavily, with a bandwidth parameter controlling the smoothing. Published in Visual Studio Magazine on November 3, 2026."
+ },
+ {
+  "title": "dotInsights: November's wider .NET reading list",
+  "url": "https://blog.jetbrains.com/dotnet/2026/11/05/dotinsights-november-2026/",
+  "author": "Rachel Appel",
+  "issue": 34,
+  "topics": [
+   "csharp",
+   "tooling"
+  ],
+  "note": "JetBrains' monthly roundup opens with F# units of measure, then collects community articles across .NET, databases, architecture and AI tooling, including NativeAOT dependency trimming, primary constructors and agent workflows. A broad collection, so some links overlap with articles already in this library."
+ },
+ {
+  "title": "Delivering skills in NuGet packages",
+  "url": "https://devblogs.microsoft.com/dotnet/delivering-skills-in-nuget-packages/",
+  "author": "Richard Lander",
+  "issue": 34,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Explores shipping SKILL.md files inside a library's NuGet package so agent guidance matches the version a project actually uses. Shows discovery with dotnet-inspect and copying skills into a repository with dotnet-package-skills. Bundling a skill does not by itself guarantee better results, so maintainers still need to measure the effect."
+ },
+ {
+  "title": "Get ready for .NET Conf 2026",
+  "url": "https://devblogs.microsoft.com/dotnet/get-ready-for-dotnet-conf-2026/",
+  "author": ".NET Team",
+  "issue": 34,
+  "topics": [
+   "releases"
+  ],
+  "note": "The free virtual conference ran November 10 to 13, 2026. The first two days featured Microsoft product teams and the .NET 11 launch; the last two were community-led. Sessions covered C#, ASP.NET Core and Blazor, Aspire, the .NET AI stack and the MCP C# SDK."
+ },
+ {
+  "title": "A deadline to check: .NET 8 and 9 support ends November 10",
+  "url": "https://dotnet.microsoft.com/en-us/platform/support/policy",
+  "author": null,
+  "issue": 34,
+  "topics": [
+   "releases",
+   "security"
+  ],
+  "note": "Microsoft's support policy page. .NET 8 and .NET 9 both reached end of support on November 10, 2026: applications keep running, but security servicing for those versions has stopped. For teams choosing an LTS target, .NET 10 is supported through November 14, 2028."
  },
  {
   "title": "Free Blazor components from Syncfusion",

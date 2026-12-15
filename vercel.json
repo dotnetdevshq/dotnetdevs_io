@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/posts",
+      "destination": "/articles/",
+      "permanent": true
+    },
+    {
+      "source": "/posts/",
+      "destination": "/articles/",
+      "permanent": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "levan-jintcharadze",
+    "name": "Levan Jintcharadze",
+    "jobTitle": "Software Engineer",
+    "bio": "Software Engineer crafting reliable .NET platforms. Levan maintains dotnetdevs.io and The .NET Insider.",
+    "url": "https://levanjintcharadze.dev/",
+    "profiles": [
+      { "label": "GitHub", "url": "https://github.com/levanijintcharadze" },
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/levanjintcharadze/" }
+    ]
+  }
+]
