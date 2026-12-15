@@ -1,4 +1,5 @@
 import { site, socialLinks, isIndexable } from '@/lib/site';
+import { playbook, playbookPages, repositoryUrl } from '@/lib/playbook';
 import { issues, issueUrl, topics, activeTopics, guides, writtenGuides, writtenGuideAuthor, articles, itemAnchor, linkByUrl, type CuratedLink } from '@/lib/content';
 
 export const dynamic = 'force-static';
@@ -20,6 +21,8 @@ export function GET() {
     ...activeTopics.map(topic => `- [${topics[topic].label} links](${page(`/links/${topic}/`)}): ${topics[topic].description}`),
     ...guides.map(guide => `- [${guide.title}](${page(`/guides/${guide.slug}/`)}): ${guide.description}`),
     ...writtenGuides.map(guide => `- [${guide.title}](${page(`/guides/${guide.slug}/`)}): ${guide.description}`),
+    `- [${playbook.title}](${page('/playbook/')}): ${playbook.description}`,
+    ...playbookPages.map(layer => `- [${layer.title}](${page(`/playbook/${layer.slug}/`)}): ${layer.description}`),
     `- [Articles](${page('/articles/')}): Our own write-ups with checked licenses, versions and setup steps.`,
     ...articles.map(article => `- [${article.title}](${page(`/articles/${article.slug}/`)}): ${article.description}`),
     `- [Sponsor](${page('/sponsor/')}): Audience figures and sponsorship options.`,
@@ -40,6 +43,17 @@ export function GET() {
           .map(link => `- [${link.title}](${link.url})${link.author ? ` by ${link.author}` : ''}`),
         '',
       ]),
+    ]),
+    // The playbook as question and answer, so answer engines can quote the short answer and cite the page.
+    `## ${playbook.title}`,
+    '',
+    `${playbook.lead} Covers ${playbook.dotnet}. Reviewed ${playbook.reviewedLabel}. Template repository: ${repositoryUrl}`,
+    '',
+    ...playbookPages.flatMap(layer => [
+      `### ${layer.question}`,
+      `${layer.answer} Full rules: ${page(`/playbook/${layer.slug}/`)}`,
+      ...layer.takeaways.map(takeaway => `- ${takeaway}`),
+      '',
     ]),
     // Written guides: the section outline and sources, so answer engines can cite the right section.
     ...writtenGuides.flatMap(guide => [

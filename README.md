@@ -49,6 +49,7 @@ External destinations consistently open in the same tab. Cards are single links,
 | `/newsletter/` | `src/content/issues.json` (all published issues, linking to dotnet.news) |
 | `/links/` and `/links/<topic>/` | `src/content/links.json`; topics are defined in `src/lib/content.ts` |
 | `/guides/` and `/guides/<slug>/` | `src/content/guides.json`; each section lists URLs that must exist in `links.json` |
+| `/playbook/` and `/playbook/<slug>/` | `src/content/playbook.json` for our copy; `src/content/playbook-rules.json` is a snapshot of the rule files in the playbook repository |
 | `/guides/<slug>/` (written guides) | `src/content/written-guides.json`; original how-tos made of structured blocks, with their sources |
 | `/articles/` and `/articles/<slug>/` | `src/content/articles.json`; further reading URLs must exist in `links.json` |
 | `/sponsor/` | `src/content/media-kit.json`; contact from `site.json` |
@@ -67,6 +68,16 @@ Topic pages are generated only for topics that have at least one link. Everythin
 - Code samples (article `setup` blocks and written-guide `code` blocks) are highlighted at build time by `src/lib/highlight.ts`, with no script on the page. `language` must be one of `csharp`, `json`, `shell`, `powershell`, `xml` (for `.csproj` and `.props`), `yaml`, `sql` or `text`; the build fails on any other value. The language shows as a label beside the sample's caption.
 - A written guide is an original how-to in `written-guides.json`: sections of blocks (`p`, `ul`, `ol`, `checklist`, `table`, `faq`, and `code` for a highlighted sample: `{ "code": "...", "language": "csharp", "label": "Program.cs" }`) whose text supports `**bold**`, `` `code` `` and `[links](url)`. List every source it relies on in `sources`; the build checks that each one is linked on the page. Update `reviewed` / `reviewedLabel` when you revise it, and re-render its images (the 1200 × 630 share card plus `-4x3` and `-1x1` versions for search) with `ASSETS_ONLY=og/ npm run assets`. Each written guide also needs an `author` id from `authors.json`, `takeaways` (shown first and in llms.txt) and an `imageAlt`.
 - An article is our own write-up in `articles.json`. Check every license, version and command against the project's own sources, set `published`, `reviewed` and `reviewedLabel`, and render its sharing card with `ASSETS_ONLY=og/articles/ npm run assets`.
+
+## Playbook
+
+The playbook section presents the rules from [dotnetdevshq/dotnet-ai-coding-playbook](https://github.com/dotnetdevshq/dotnet-ai-coding-playbook). That repository is the single source of truth for the rules. The site keeps a snapshot at one commit and adds the question, the short answer, and the list of checks for each layer.
+
+- After the rules change in the playbook repository, run `node scripts/sync-playbook.mjs` (optionally with a commit SHA) and commit the updated `src/content/playbook-rules.json`. The script needs network access; the build does not.
+- Never edit `playbook-rules.json` by hand. Change the rule in the playbook repository and sync.
+- `src/content/playbook.json` holds our own copy. Update `reviewed` / `reviewedLabel` whenever you revisit a page. Keep each `description` at 160 characters or fewer.
+- A check listed with `"test": true` must be named in one of the synced rule files, and every rule section must appear on its page. The build fails otherwise.
+- The rule files may use level 2 headings, paragraphs, bullet lists, tables, fenced code, inline code, links and bold. `src/lib/playbook.ts` rejects other headings.
 
 ## Sponsor page figures
 
