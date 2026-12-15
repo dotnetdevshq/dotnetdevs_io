@@ -1,5 +1,161 @@
 [
  {
+  "title": "Check both December patches for ASP.NET and IIS",
+  "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/",
+  "author": "Jeremiah Jasmin and Microsoft Security Research",
+  "issue": 39,
+  "topics": [
+   "security",
+   "aspnet-core"
+  ],
+  "note": "Microsoft is tracking exploitation of two separate flaws: CVE-2026-142748 in ASP.NET, fixed by the December 8 .NET Framework update, and CVE-2026-105519 in IIS, fixed by the December 10 out-of-band update. The IIS update does not replace the .NET Framework fix, so affected servers need both. Both need a full reboot, which can come once after installing the two; restarting IIS or recycling app pools is not enough."
+ },
+ {
+  "title": "Why a transactional outbox can publish the same order twice",
+  "url": "https://irina.codes/exactly-once-delivery-is-sometimes-a-myth/",
+  "author": "Irina Dominte",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "If the relay publishes a message and crashes before marking the outbox row as sent, it publishes the same message again on the next poll. Irina follows that second delivery into the handler: record the message ID in the same transaction as the database change, and pass the same idempotency key on every attempt to a payment provider that supports it."
+ },
+ {
+  "title": "What to write down when you choose a queue",
+  "url": "https://codeopinion.com/architecture-decision-records-ai-agents/",
+  "author": "Derek Comartin",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "A service sends messages to a worker that calls a legacy system, and from the code alone the queue looks unnecessary. In Derek's example the legacy system limits throughput, so the queue lets the team throttle calls to it. That reason, and what would have to change before direct calls made sense, is what belongs in an architecture decision record."
+ },
+ {
+  "title": "Three NuGet packages to check after updating .NET",
+  "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/",
+  "author": "Jamshed Damkewala, Rahul Bhandari and Tara Overfield",
+  "issue": 39,
+  "topics": [
+   "releases",
+   "security"
+  ],
+  "note": "The December servicing releases are .NET 10.0.16 and .NET 11.0.1. Apps that use Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose or System.Net.Http.WinHttpHandler, which ship outside the shared framework, need those packages updated to the patched version, then a rebuild and redeploy."
+ },
+ {
+  "title": "Find the field that broke a unique constraint in EF Core 11",
+  "url": "https://www.giorgi.dev/entity-framework/entityframework-exceptions-11/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 39,
+  "topics": [
+   "data"
+  ],
+  "note": "With EntityFramework.Exceptions 11, ConstraintProperties on a UniqueConstraintException says which field caused the duplicate, so a form with two unique fields can point to the right one. The library matches the database error against the EF Core model, so an index created only through raw SQL can be missed, and on SQLite the properties are not filled in, so keep a fallback message."
+ },
+ {
+  "title": "What happens when the fifth insert fails?",
+  "url": "https://dotnettips.com/2026/12/09/boost-your-net-projects-with-spargine-linq-to-db-collection-writes-transactions-and-queries/",
+  "author": "David McCarter",
+  "issue": 39,
+  "topics": [
+   "data"
+  ],
+  "note": "Spargine's InsertCollectionAsync passes a collection to LINQ to DB in one call but inserts the items one by one, so if the fifth fails the first four may already be saved. Wrapping related writes in ExecuteInTransactionAsync makes them succeed or fail together, and that fifth-row failure makes a good integration test for an all-or-nothing import."
+ },
+ {
+  "title": "When an ASP.NET Core form fails behind a load balancer",
+  "url": "https://khalidabuhakmeh.com/posts/fix-antiforgery-token-not-provided-aspnet-core/",
+  "author": "Khalid Abuhakmeh",
+  "issue": 39,
+  "topics": [
+   "aspnet-core",
+   "security"
+  ],
+  "note": "A form loads from one instance and posts back to another, which cannot decrypt the antiforgery token. Khalid walks through the checks for Razor forms and JavaScript requests. If the failures started when a replica was added, make sure every instance shares a persistent Data Protection key ring and uses the same application name."
+ },
+ {
+  "title": "What the C# 15 compiler does with an extension indexer",
+  "url": "https://dev.to/georgekobaidze/c-15-unpacked-popping-the-hood-on-extension-indexers-and-finding-a-static-method-4i74",
+  "author": "Giorgi Kobaidze",
+  "issue": 39,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Decompiling the JsonElement string indexer from his previous post shows that each pair of brackets becomes a call to a static get_Item method on the extension class, with the receiver as its first argument. The result of one call feeds the next, and the original JsonElement type is left unchanged."
+ },
+ {
+  "title": "Run the same business rule in C# and Go",
+  "url": "https://habr.com/en/articles/1117268/",
+  "author": "va-nekrasov",
+  "issue": 39,
+  "topics": [
+   "testing",
+   "csharp"
+  ],
+  "note": "When two services evaluate the same user-editable Common Expression Language (CEL) rule, they should agree. The author generates valid CEL expressions and compares a C# implementation with Go's cel-go. In one case, long.MinValue used as a floating-point list index made Go report an error while the C# library returned an empty optional, which led to a fix."
+ },
+ {
+  "title": "A headless browser you can install from NuGet",
+  "url": "https://www.meziantou.net/exploring-meziantou-framework-running-a-browser-engine-in-dotnet.htm",
+  "author": "Gérald Barré",
+  "issue": 39,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "Meziantou.Framework.WebPlatform loads HTML, applies CSS and calculates layout inside the .NET process, with companion packages for JavaScript, screenshots and PDF output. Gérald's example types a name into a text box, clicks a button and reads the greeting that JavaScript writes back."
+ },
+ {
+  "title": "Run and debug unit tests in Rider's WSL Native mode",
+  "url": "https://blog.jetbrains.com/dotnet/2026/12/07/rider-263-1/",
+  "author": "Alexander Kurakin",
+  "issue": 39,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "Rider could already open a solution in WSL Native mode, but running a test could fail because the IDE looked for dotnet at a path that existed only inside Linux. Rider 2026.3.1 adds test discovery, running and debugging in that mode, including Microsoft Testing Platform. Native mode is still labelled beta."
+ },
+ {
+  "title": "Turn a shipping complaint into a typed C# result",
+  "url": "https://antondevtips.com/blog/getting-started-with-microsoft-extensions-ai-in-dotnet",
+  "author": "Anton Martyniuk",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "Anton builds a support assistant for shipment questions with Gemini and Microsoft.Extensions.AI. He starts with an IChatClient request, adds streaming, then uses structured output to get a C# type holding the shipment number, the problem and the urgency."
+ },
+ {
+  "title": "Keep a conversation going with a remote A2A agent",
+  "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+  "author": "Sergey Menshykh",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "Passing the same AgentSession to both RunAsync calls lets a remote agent know which contract a follow-up question refers to. The example also discovers the agent's capabilities through its agent card. The Microsoft.Agents.AI.A2A package is now a release candidate."
+ },
+ {
+  "title": "Can your data grid handle the next 100,000 customers?",
+  "url": "https://devblogs.microsoft.com/visualstudio/anticipating-complexity-without-overengineering-your-net-applications/",
+  "author": "James Rempt",
+  "issue": 39,
+  "topics": [
+   "architecture"
+  ],
+  "note": "A grid that sorts and filters a few hundred rows in the browser may need the database to do that work as the data grows. James suggests testing server-side paging and filtering with a representative dataset before committing to a grid component. A quick check: sort by last name, open page two, and see whether the grid asks the server for that page or loads every record first."
+ },
+ {
+  "title": "Find a Christmas action movie in Jellyfin without knowing its title",
+  "url": "https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/",
+  "author": "Luis Quintanilla",
+  "issue": 39,
+  "topics": [
+   "ai"
+  ],
+  "note": "A thin Jellyfin plugin calls a separate .NET service that uses Ollama embeddings and Qdrant to match a description against metadata and transcripts. For books, several pages and the description can match the same query, so the service keeps the best hit per item, and when a scanned page wins the result includes its page number."
+ },
+ {
   "title": "10 open source libraries every .NET developer should know",
   "url": "https://dotnetdevs.io/articles/top-open-source-dotnet-libraries/",
   "author": "Levan Jintcharadze",
