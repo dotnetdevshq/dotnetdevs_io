@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { SiteChrome } from '@/components/SiteChrome';
 import { ExternalLink } from '@/components/ExternalLink';
 import { PlaybookRules } from '@/components/PlaybookRules';
+import { Block } from '@/components/RichText';
 import { pageMetadata } from '@/lib/page-meta';
 import { playbookPageStructuredData, serializeJsonLd } from '@/lib/seo';
 import { playbook, playbookPages, playbookPageBySlug, ruleFile, sourceUrl, repositoryUrl, rulesSnapshot } from '@/lib/playbook';
@@ -41,6 +42,7 @@ export default async function PlaybookLayerPage({ params }: Props) {
       <section className="guide-hero" aria-labelledby="page-title">
         <p className="kicker">Playbook · By <Link href="/about/">{legal.owner}</Link> · Reviewed <time dateTime={page.reviewed}>{page.reviewedLabel}</time> · {playbook.dotnet}</p>
         <h1 id="page-title">{page.title}</h1>
+        {page.intro && <p className="lead">{page.intro}</p>}
       </section>
 
       <div className="with-sidebar">
@@ -49,6 +51,7 @@ export default async function PlaybookLayerPage({ params }: Props) {
             <h2 id="toc-heading" className="sidebar-heading">On this page</h2>
             <ul className="side-list">
               <li><a href="#answer">The short answer</a></li>
+              {page.sections?.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
               <li><a href="#enforced">What the build enforces</a></li>
               {files.map(({ source }, i) => <li key={source.path}><a href={`#rules-${i + 1}`}>{source.label}</a></li>)}
               <li><a href="#use">Use these rules</a></li>
@@ -66,6 +69,11 @@ export default async function PlaybookLayerPage({ params }: Props) {
           <h2 id="answer">{page.question}</h2>
           <p className="lead">{page.answer}</p>
           <ul>{page.takeaways.map(takeaway => <li key={takeaway}>{takeaway}</li>)}</ul>
+
+          {page.sections?.map(section => <section key={section.id} aria-labelledby={section.id}>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.blocks.map((block, b) => <Block key={b} block={block} />)}
+          </section>)}
 
           <h2 id="enforced">What the build enforces</h2>
           <p>A rule in a file is a request. These checks make the request binding: they fail the build whether or not the agent, or a person, read the rules.</p>

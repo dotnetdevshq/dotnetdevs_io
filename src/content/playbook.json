@@ -4,11 +4,139 @@
   "seoTitle": ".NET AI Coding Playbook: rules and guardrails for AI-written code",
   "description": "Rules that AI coding agents read and guardrails that the build enforces, for Clean Architecture .NET projects. With a template repository you can copy.",
   "about": ["AI coding agents", "AGENTS.md", ".NET", "C#", "Clean Architecture", "Architecture tests"],
-  "reviewed": "2026-11-12",
-  "reviewedLabel": "November 12, 2026",
+  "reviewed": "2026-12-15",
+  "reviewedLabel": "December 15, 2026",
   "dotnet": ".NET 10 and .NET 11",
   "lead": "AI coding agents write .NET code quickly. Without clear rules and automatic checks, they also break layer boundaries, write slow queries, and skip tests. The playbook treats that as an engineering problem, not a prompting problem.",
   "pages": [
+    {
+      "slug": "foundations",
+      "title": "Foundations: set up a .NET repository for AI coding agents",
+      "shortTitle": "Foundations",
+      "seoTitle": "How to set up a .NET repository for AI coding agents",
+      "description": "Set up a .NET repository so AI coding agents follow your rules: one AGENTS.md, build guardrails that fail on violations, and a loop the agent must pass.",
+      "about": ["AGENTS.md", "AI coding agents", ".NET", "Directory.Build.props", "EditorConfig", "Continuous integration"],
+      "reviewed": "2026-12-15",
+      "reviewedLabel": "December 15, 2026",
+      "intro": "Before this playbook, I gave AI coding agents my rules in the prompt, one conversation at a time. This page shows how to write them down once instead, in files every agent reads.",
+      "question": "How do you set up a .NET repository so AI coding agents follow your rules?",
+      "answer": "Write the rules once, in an AGENTS.md file at the root with a short file per layer, and make the build enforce the ones that matter. A change is finished only when restore, build, tests and the format check all pass, locally and in CI.",
+      "takeaways": [
+        "One AGENTS.md at the root holds the rules that apply everywhere. Each layer gets a short file of its own, and the closest file to the code wins.",
+        "A tool that needs its own file name gets a one-line pointer to AGENTS.md, never a copy, so the rules cannot drift apart.",
+        "The build enforces what matters: warnings are errors, code style is checked in the build, and package versions live in one file.",
+        "The agent is done only when four commands pass: restore, build, test, and the format check. CI runs the same four on every pull request.",
+        "An agent never makes a check pass by weakening it, and a human merges."
+      ],
+      "sections": [
+        {
+          "id": "setup",
+          "title": "Set up the repository",
+          "blocks": [
+            { "p": "The guardrails go in before the first line of agent-written code, because they are what make a rule binding. Every file below works without any AI tool." },
+            {
+              "ul": [
+                "**global.json** pins the SDK, so the agent, your machine and CI build with the same compiler.",
+                "**Directory.Build.props** sets shared properties for every project in one place, including the guardrails.",
+                "**Directory.Packages.props** keeps every package version in one file. Project files reference packages without a version, so an agent cannot quietly pin a different one.",
+                "**.editorconfig** holds the code style. Editors, `dotnet format` and the build all read it.",
+                "**A CI workflow** runs the same commands as the agent on every pull request.",
+                "**A protected main branch**: no direct pushes, no force pushes, and every change through a pull request."
+              ]
+            },
+            { "p": "The guardrail block in the template's `Directory.Build.props`:" },
+            { "code": "<PropertyGroup>\n  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>\n  <AnalysisLevel>latest</AnalysisLevel>\n</PropertyGroup>", "language": "xml", "label": "Directory.Build.props" },
+            { "p": "With warnings as errors, a style rule marked `:warning` in `.editorconfig` fails the build, and so does a package with a known vulnerability, because NuGet audit reports it as a warning." }
+          ]
+        },
+        {
+          "id": "instruction-files",
+          "title": "Write the instruction files",
+          "blocks": [
+            { "p": "AGENTS.md is a plain Markdown file in an [open format](https://agents.md) that many coding agents read before they work. The closest AGENTS.md to the edited file wins, and an explicit prompt in chat overrides it." },
+            { "p": "What the template's root file covers, in this order:" },
+            {
+              "ol": [
+                "What the repository is, in two sentences.",
+                "The current status, so the agent does not add projects, providers or frameworks it was not asked for.",
+                "The commands to restore, build, test and check formatting.",
+                "The architecture: each project, what it is for, and what it may reference.",
+                "Working rules: small changes, tests for every change in behavior, no new package without a reason, no secrets, no invented APIs.",
+                "The Git workflow and the definition of done.",
+                "Documentation style and review guidelines."
+              ]
+            },
+            { "p": "Rules for one part of the code go in that folder's own AGENTS.md, not the root file. The template has one for each of the four projects under `src/` and one for `tests/`." },
+            { "p": "Keep each file short. Anthropic's Claude Code documentation suggests under 200 lines per file, because longer files use more context and are followed less consistently ([source](https://code.claude.com/docs/en/memory))." },
+            {
+              "table": {
+                "head": ["Tool", "What it reads", "What the template does"],
+                "rows": [
+                  ["Codex, Cursor, Gemini CLI, Junie and others", "AGENTS.md ([list](https://agents.md))", "Nothing extra"],
+                  [
+                    "GitHub Copilot coding agent, Copilot CLI, Copilot Chat in VS Code",
+                    "AGENTS.md ([GitHub docs](https://docs.github.com/en/copilot/reference/custom-instructions-support))",
+                    "Nothing extra"
+                  ],
+                  [
+                    "Copilot Chat in Visual Studio 2026, version 18.12 or later",
+                    "AGENTS.md at the solution root ([release notes](https://learn.microsoft.com/visualstudio/releases/2026/release-notes#november-update-18120))",
+                    "Nothing extra. The older chat experience, if turned back on, reads `.github/copilot-instructions.md` instead"
+                  ],
+                  [
+                    "Claude Code",
+                    "CLAUDE.md, or AGENTS.md when no CLAUDE.md exists ([Claude Code docs](https://code.claude.com/docs/en/memory))",
+                    "A CLAUDE.md that contains only `@AGENTS.md`"
+                  ]
+                ]
+              }
+            },
+            { "p": "The pointer file is one line:" },
+            { "code": "@AGENTS.md", "language": "text", "label": "CLAUDE.md" }
+          ]
+        },
+        {
+          "id": "verification-loop",
+          "title": "The verification loop",
+          "blocks": [
+            { "p": "The agent's work is not finished when the code compiles. It is finished when these four commands succeed, run from the repository root:" },
+            { "code": "dotnet restore\ndotnet build --no-restore\ndotnet test --no-build\ndotnet format --verify-no-changes", "language": "shell" },
+            { "p": "The same four run in CI on every pull request, on both target frameworks. So the loop the agent runs locally and the gate that decides the merge are the same check." },
+            { "p": "Three rules keep the loop honest:" },
+            {
+              "ul": [
+                "**Never pass a check by weakening it.** No disabled analyzers, no suppressions, no lowered severities, and no skipped, deleted or loosened tests. If a rule seems wrong, the agent says so and leaves it in place.",
+                "**A new check must fail before it is trusted.** Break the rule on purpose once and watch the check catch it.",
+                "**A human merges.** The agent opens the pull request and says what changed, why, and what it did not verify."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "opinions",
+          "title": "Opinions on this page",
+          "blocks": [
+            {
+              "ul": [
+                "**Opinion:** the guardrails matter more than the rules. An agent can miss a rule in a file, but it cannot merge past a failing build.",
+                "**Opinion:** one source of rules beats one file per tool. Copies drift, and nobody notices which one is stale.",
+                "**Opinion:** add a rule when an agent makes the same mistake twice, not before."
+              ]
+            },
+            { "p": "The last one is close to Anthropic's own advice for CLAUDE.md, which suggests adding to the file when Claude makes the same mistake a second time ([source](https://code.claude.com/docs/en/memory))." }
+          ]
+        }
+      ],
+      "enforcedBy": [
+        { "name": "Warnings as errors", "test": false, "what": "Any compiler or analyzer warning fails the build." },
+        { "name": "Code style in the build", "test": false, "what": "Style rules from .editorconfig marked as warnings fail the build, not only the editor." },
+        { "name": "Format check", "test": false, "what": "dotnet format --verify-no-changes fails when a file is not formatted." },
+        { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build." },
+        { "name": "CI on every pull request", "test": false, "what": "Restore, build, test and the format check run on .NET 10 and .NET 11." },
+        { "name": "Protected main branch", "test": false, "what": "Changes reach main only through a pull request. No force pushes, no deletion." }
+      ],
+      "sources": [{ "label": "Root rules", "path": "AGENTS.md" }]
+    },
     {
       "slug": "data-access",
       "title": "Data access rules for AI agents: EF Core",

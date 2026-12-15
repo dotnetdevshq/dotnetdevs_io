@@ -76,6 +76,7 @@ The playbook section presents the rules from [dotnetdevshq/dotnet-ai-coding-play
 - After the rules change in the playbook repository, run `node scripts/sync-playbook.mjs` (optionally with a commit SHA) and commit the updated `src/content/playbook-rules.json`. The script needs network access; the build does not.
 - Never edit `playbook-rules.json` by hand. Change the rule in the playbook repository and sync.
 - `src/content/playbook.json` holds our own copy. Update `reviewed` / `reviewedLabel` whenever you revisit a page. Keep each `description` at 160 characters or fewer.
+- A page may add an `intro` (one paragraph under the title) and `sections` (written blocks, the same format as written guides) between the short answer and the checks. Only the Foundations page uses them; it lists the root `AGENTS.md` as its source.
 - A check listed with `"test": true` must be named in one of the synced rule files, and every rule section must appear on its page. The build fails otherwise.
 - The rule files may use level 2 headings, paragraphs, bullet lists, tables, fenced code, inline code, links and bold. `src/lib/playbook.ts` rejects other headings.
 

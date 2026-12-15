@@ -33,7 +33,7 @@ export default function PlaybookPage() {
       </article>
 
       <section className="content-section" aria-labelledby="layers-title">
-        <div className="section-heading"><h2 id="layers-title">The rules, layer by layer</h2></div>
+        <div className="section-heading"><h2 id="layers-title">Start with the foundations, then go layer by layer</h2></div>
         <ul className="guide-list">
           {playbookPages.map(page => <li key={page.slug}>
             <Link className="guide-card" href={`/playbook/${page.slug}/`}>
