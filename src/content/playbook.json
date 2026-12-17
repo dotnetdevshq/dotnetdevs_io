@@ -113,6 +113,53 @@
           ]
         },
         {
+          "id": "worked-example",
+          "title": "Worked example: a check that caught a broken rule",
+          "blocks": [
+            {
+              "p": "One rule, the test behind it, and what happened when the rule was broken on purpose. It comes from [pull request #13](https://github.com/dotnetdevshq/dotnet-ai-coding-playbook/pull/13) in the template repository."
+            },
+            {
+              "p": "**The rule.** From [`src/Application/AGENTS.md`](https://github.com/dotnetdevshq/dotnet-ai-coding-playbook/blob/3e7eef98af42dc8e4e8be7374f54a851623b65d7/src/Application/AGENTS.md): \"The only package is `Microsoft.Extensions.DependencyInjection.Abstractions`, for service registration. Do not add a package without stating why it is needed, as the root rules require.\""
+            },
+            {
+              "p": "**The gap.** Before that pull request, the layer tests were denylists. They failed only on names someone had thought to list, such as EF Core and ASP.NET Core. A package nobody listed, like `Microsoft.Data.Sqlite`, passed."
+            },
+            {
+              "p": "**The check.** `ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions` turned the rule into an allowlist. It reads the assemblies that the compiled application layer uses and fails on any that is not part of .NET and not on the list. The domain test now works the same way, with an empty list. [See the test](https://github.com/dotnetdevshq/dotnet-ai-coding-playbook/blob/3e7eef98af42dc8e4e8be7374f54a851623b65d7/tests/ArchitectureTests/LayerDependencyTests.cs)."
+            },
+            {
+              "code": "[Fact]\npublic void ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions()\n{\n    // A new package in the application layer must be added here on purpose, with a reason in the pull request.\n    AssertUsesOnly(ApplicationAssembly, \"Playbook.Domain\", DependencyInjectionAbstractions);\n}",
+              "language": "csharp",
+              "label": "tests/ArchitectureTests/LayerDependencyTests.cs"
+            },
+            {
+              "p": "**The failure.** In a scratch copy, `Microsoft.Data.Sqlite` was added to the domain and application projects, along with one deliberate violation for each of the other checks. All seven checks from that pull request failed, each naming the offending package, type, or member. The old application test still passed with the same package, which was the gap."
+            },
+            {
+              "p": "The failure message comes from the test's assertion. For that package it has this shape (illustrative, built from the test's code, not a captured log):"
+            },
+            {
+              "code": "Playbook.Application must not depend on: Microsoft.Data.Sqlite",
+              "language": "text",
+              "label": "Assertion message"
+            },
+            {
+              "p": "**Run it yourself.** The check runs with every other test in `dotnet test`. To run only this one:"
+            },
+            {
+              "code": "dotnet test tests/ArchitectureTests --filter \"FullyQualifiedName~ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions\"",
+              "language": "shell"
+            },
+            {
+              "p": "**What a green run proves.** The compiled application layer uses nothing outside .NET, the domain, and the dependency injection abstractions. It does not prove that the allowed package is used well, and it says nothing about rules in the same file that have no test, such as keeping business rules out of use cases. Those still need review."
+            },
+            {
+              "p": "The deliberate failures were run on .NET 10. CI then built and tested the pull request on .NET 10 and .NET 11, and it passed. There was no separate failing run on .NET 11."
+            }
+          ]
+        },
+        {
           "id": "opinions",
           "title": "Opinions on this page",
           "blocks": [
@@ -128,12 +175,19 @@
         }
       ],
       "enforcedBy": [
-        { "name": "Warnings as errors", "test": false, "what": "Any compiler or analyzer warning fails the build." },
-        { "name": "Code style in the build", "test": false, "what": "Style rules from .editorconfig marked as warnings fail the build, not only the editor." },
+        { "name": "Warnings as errors", "test": false, "what": "Any compiler or analyzer warning fails the build.", "limit": "an analyzer that is turned off or set below warning. It never warns, so it cannot fail the build." },
+        { "name": "Code style in the build", "test": false, "what": "Style rules from .editorconfig marked as warnings fail the build, not only the editor.", "limit": "style rules left at suggestion or silent in .editorconfig." },
         { "name": "Format check", "test": false, "what": "dotnet format --verify-no-changes fails when a file is not formatted." },
-        { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build." },
+        { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build.", "limit": "a vulnerability that is not yet in the advisory database that NuGet reads." },
         { "name": "CI on every pull request", "test": false, "what": "Restore, build, test and the format check run on .NET 10 and .NET 11." },
-        { "name": "Protected main branch", "test": false, "what": "Changes reach main only through a pull request. No force pushes, no deletion." }
+        { "name": "Protected main branch", "test": false, "what": "Changes reach main only through a pull request. No force pushes, no deletion.", "limit": "a copy of the template on its own. Branch protection is a GitHub setting, not a file, so set it up in your repository." }
+      ],
+      "reviewOnly": [
+        "Small, focused changes with no unrelated refactoring.",
+        "A test for every change in behavior. The build cannot tell whether a change needed one, and the template sets no coverage threshold.",
+        "A stated reason for every new NuGet package. The domain and application layers have allowlist tests. The other projects do not.",
+        "No secrets, credentials, or personal data in the diff. Nothing in the template's build or CI scans for them.",
+        "No invented APIs, package versions, or behavior. The compiler rejects a call to a method that does not exist, but not a wrong claim in a comment or a pull request."
       ],
       "sources": [{ "label": "Root rules", "path": "AGENTS.md" }]
     },
@@ -157,9 +211,16 @@
       "enforcedBy": [
         { "name": "ApiDoesNotUseEntityFramework", "test": true, "what": "An architecture test that fails when the API project uses EF Core." },
         { "name": "InfrastructureExposesOnlyItsServiceRegistration", "test": true, "what": "An architecture test that fails when a type other than the service registration is public. Generated migrations are left out." },
-        { "name": "MigrationsMatchTheModel", "test": true, "what": "An integration test that fails when the model changed and no migration was added." },
-        { "name": "Integration tests on a real database", "test": false, "what": "The repository and the endpoints are tested against a temporary SQLite database, on both target frameworks." },
-        { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build." }
+        { "name": "MigrationsMatchTheModel", "test": true, "what": "An integration test that fails when the model changed and no migration was added.", "limit": "a migration that exists but loses data, such as a rename generated as a drop and an add. That is why the rules say to read every generated migration." },
+        { "name": "Integration tests on a real database", "test": false, "what": "The repository and the endpoints are tested against a temporary SQLite database, on both target frameworks.", "limit": "slow queries. The tests prove that the sample's queries return the right data. Only one query, GetById, is checked for tracking, and none for paging or N+1." },
+        { "name": "NuGet audit with warnings as errors", "test": false, "what": "A package with a known vulnerability fails the build.", "limit": "a vulnerability that is not yet in the advisory database that NuGet reads." }
+      ],
+      "reviewOnly": [
+        "`AsNoTracking()` on every read-only query. `GetByIdDoesNotTrackTheEntity` checks one query, not the ones you add.",
+        "Filtering, sorting, and paging in the database, not in memory after `ToListAsync()`.",
+        "No query inside a loop over the results of another query (N+1).",
+        "A deterministic `OrderBy` and a limit on every list query.",
+        "A read of every generated migration before it is committed, and no edits to a migration that is already merged."
       ],
       "sources": [{ "label": "Infrastructure rules", "path": "src/Infrastructure/AGENTS.md" }]
     },
@@ -184,7 +245,14 @@
         { "name": "ApiDoesNotUseEntityFramework", "test": true, "what": "An architecture test that fails when the API project uses EF Core." },
         { "name": "ApiDoesNotUseDomain", "test": true, "what": "An architecture test that fails when the API project handles a domain entity." },
         { "name": "ApiExposesNoTypesExceptProgram", "test": true, "what": "An architecture test that fails when an endpoint class or request type is public." },
-        { "name": "Endpoint tests over HTTP", "test": false, "what": "Integration tests call every endpoint and check the success response and each declared error response." }
+        { "name": "Endpoint tests over HTTP", "test": false, "what": "Integration tests call every endpoint and check the success response and each declared error response.", "limit": "a new endpoint without tests. Nothing checks that every endpoint has them." }
+      ],
+      "reviewOnly": [
+        "Endpoints that only validate, call the application layer, and map the result. Business logic in a handler compiles and passes.",
+        "`TypedResults` with every response declared in the return type. A handler that returns a plain `IResult` still compiles.",
+        "A `CancellationToken` in every handler that does I/O, passed on to the application layer.",
+        "Who may call a new endpoint, stated in the pull request, and a check that the caller may see the record it asks for.",
+        "No stack trace, exception message, or SQL in a response."
       ],
       "sources": [{ "label": "API rules", "path": "src/Api/AGENTS.md" }]
     },
@@ -206,13 +274,20 @@
         "Use cases return DTOs, never entities, and define the interfaces that Infrastructure implements."
       ],
       "enforcedBy": [
-        { "name": "DomainUsesNoOtherLayerAndNoFramework", "test": true, "what": "An architecture test that fails when the domain uses any assembly that is not part of .NET itself." },
+        { "name": "DomainUsesNoOtherLayerAndNoFramework", "test": true, "what": "An architecture test that fails when the domain uses any assembly that is not part of .NET itself.", "limit": "a package reference that no code uses. Only assemblies that the compiled code uses are listed, so the check sees what the layer really depends on." },
         { "name": "ApplicationDoesNotUseInfrastructureApiOrFrameworks", "test": true, "what": "An architecture test that fails when the application layer depends on Infrastructure, the API, EF Core, or ASP.NET Core." },
-        { "name": "ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions", "test": true, "what": "An architecture test that fails when the application layer uses any other package." },
+        { "name": "ApplicationUsesOnlyDomainAndDependencyInjectionAbstractions", "test": true, "what": "An architecture test that fails when the application layer uses any other package.", "limit": "a package reference that no code uses. Only assemblies that the compiled code uses are listed, so the check sees what the layer really depends on." },
         { "name": "DomainTypesHaveNoPublicSetters", "test": true, "what": "An architecture test that fails when a domain type has a public setter. Init-only properties are allowed." },
         { "name": "DomainClassesHaveNoPublicConstructors", "test": true, "what": "An architecture test that fails when a domain class can be created without its factory method. Records are left out." },
-        { "name": "DomainUsesDateTimeOffsetForPointsInTime", "test": true, "what": "An architecture test that fails when domain code uses DateTime." },
-        { "name": "DomainHasNoAsyncCode", "test": true, "what": "An architecture test that fails when domain code uses Task or ValueTask." }
+        { "name": "DomainUsesDateTimeOffsetForPointsInTime", "test": true, "what": "An architecture test that fails when domain code uses DateTime.", "limit": "a DateTime used only inside a method body. The test reads the types of properties, fields, parameters, and return values." },
+        { "name": "DomainHasNoAsyncCode", "test": true, "what": "An architecture test that fails when domain code uses Task or ValueTask.", "limit": "a CancellationToken, logging, or I/O, and a Task used only inside a method body." }
+      ],
+      "reviewOnly": [
+        "No reading of the system clock in Domain or Application. `DateTimeOffset.UtcNow` inside a method passes every check. The time comes in as a parameter or through `TimeProvider`.",
+        "Business rules in the entity, not in the use case.",
+        "Use cases that return DTOs. `ApiDoesNotUseDomain` stops an entity at the API, but not a use case that returns one to another caller.",
+        "A `CancellationToken` with no default value on every async method, passed on to each call.",
+        "Entities that check every rule when they are created and when they change. The unit tests cover the sample's rules, not the ones you add."
       ],
       "sources": [
         { "label": "Domain rules", "path": "src/Domain/AGENTS.md" },
@@ -237,8 +312,14 @@
         "A new automatic check must be shown to fail before it is trusted."
       ],
       "enforcedBy": [
-        { "name": "NoTestIsSkipped", "test": true, "what": "A convention test compiled into every test project. It fails when a test or a data row has Skip set." },
+        { "name": "NoTestIsSkipped", "test": true, "what": "A convention test compiled into every test project. It fails when a test or a data row has Skip set.", "limit": "a test that was deleted, commented out, or had its assertions loosened." },
         { "name": "CI on every pull request", "test": false, "what": "The build, the tests, and the format check run on both target frameworks, with warnings treated as errors." }
+      ],
+      "reviewOnly": [
+        "Deleted or commented-out tests, and assertions that were loosened.",
+        "A test for every change in behavior that fails without the change. There is no coverage threshold.",
+        "Deterministic tests: no real clock, no `Thread.Sleep` or `Task.Delay`, no shared static state, and no network.",
+        "Proof in the pull request that a new check can fail."
       ],
       "sources": [{ "label": "Testing rules", "path": "tests/AGENTS.md" }]
     }
