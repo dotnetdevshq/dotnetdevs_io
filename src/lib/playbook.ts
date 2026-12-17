@@ -2,7 +2,8 @@ import playbookData from '@/content/playbook.json';
 import rulesData from '@/content/playbook-rules.json';
 import type { WrittenSection } from '@/lib/content';
 
-export type PlaybookCheck = { name: string; test: boolean; what: string };
+// limit: what the check does not catch, when a reader could assume it does.
+export type PlaybookCheck = { name: string; test: boolean; what: string; limit?: string };
 export type PlaybookSource = { label: string; path: string };
 export type PlaybookPage = {
   slug: string; title: string; shortTitle: string; seoTitle: string; description: string; about: string[];
@@ -11,6 +12,8 @@ export type PlaybookPage = {
   // Optional: a short opener under the title and written sections between the answer and the checks.
   // Only the Foundations page uses them; the layer pages are the answer, the checks, and the rule file.
   intro?: string; sections?: WrittenSection[];
+  // Rules on this page that no check enforces, so review has to catch them.
+  reviewOnly?: string[];
 };
 
 export const playbook = playbookData;

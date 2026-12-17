@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { SiteChrome } from '@/components/SiteChrome';
 import { ExternalLink } from '@/components/ExternalLink';
 import { PlaybookRules } from '@/components/PlaybookRules';
-import { Block } from '@/components/RichText';
+import { Block, inline } from '@/components/RichText';
 import { pageMetadata } from '@/lib/page-meta';
 import { playbookPageStructuredData, serializeJsonLd } from '@/lib/seo';
 import { playbook, playbookPages, playbookPageBySlug, ruleFile, sourceUrl, repositoryUrl, rulesSnapshot } from '@/lib/playbook';
@@ -53,6 +53,7 @@ export default async function PlaybookLayerPage({ params }: Props) {
               <li><a href="#answer">The short answer</a></li>
               {page.sections?.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
               <li><a href="#enforced">What the build enforces</a></li>
+              {page.reviewOnly?.length ? <li><a href="#review">What review has to catch</a></li> : null}
               {files.map(({ source }, i) => <li key={source.path}><a href={`#rules-${i + 1}`}>{source.label}</a></li>)}
               <li><a href="#use">Use these rules</a></li>
             </ul>
@@ -76,15 +77,21 @@ export default async function PlaybookLayerPage({ params }: Props) {
           </section>)}
 
           <h2 id="enforced">What the build enforces</h2>
-          <p>A rule in a file is a request. These checks make the request binding: they fail the build whether or not the agent, or a person, read the rules.</p>
+          <p>A rule in a file is a request. These checks make the request binding: they fail the build whether or not the agent, or a person, read the rules. Each one catches a specific thing, and some have a limit worth knowing.</p>
           <div className="table-wrap"><table>
-            <thead><tr><th scope="col">Check</th><th scope="col">What it does</th></tr></thead>
+            <thead><tr><th scope="col">Check</th><th scope="col">What fails the build</th></tr></thead>
             <tbody>{page.enforcedBy.map(check => <tr key={check.name}>
               <td>{check.test ? <code>{check.name}</code> : check.name}</td>
-              <td>{check.what}</td>
+              <td>{check.what}{check.limit && <><br /><span className="muted">Does not catch: {check.limit}</span></>}</td>
             </tr>)}</tbody>
           </table></div>
-          <p>Rules without a check are still worth writing down, but they rely on review.</p>
+          {page.reviewOnly?.length
+            ? <>
+              <h3 id="review">What review still has to catch</h3>
+              <p>These rules have no check. The build passes when they are broken, so a reviewer has to look for them in the diff.</p>
+              <ul>{page.reviewOnly.map(rule => <li key={rule}>{inline(rule)}</li>)}</ul>
+            </>
+            : <p>Rules without a check are still worth writing down, but they rely on review.</p>}
 
           {files.map(({ source, file }, i) => <section key={source.path} aria-labelledby={`rules-${i + 1}`}>
             <h2 id={`rules-${i + 1}`}>{source.label}</h2>
