@@ -87,6 +87,30 @@ for (const article of articles) {
     <ol style="flex:none;width:400px;margin:0;padding:28px 30px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:11px;border-radius:28px;background:#fff;border:1px solid #e6e1ee;box-shadow:0 20px 50px rgba(60,40,110,.08);font-size:20px;font-weight:600;line-height:1.2">${picks}</ol>
   </div>`];
 }
+// The playbook: one sharing card for the hub (title left, the layers right) and one per layer page,
+// which shows the same list with that page highlighted.
+const playbook = JSON.parse(readFileSync('src/content/playbook.json', 'utf8'));
+const layerList = current => playbook.pages.map((page, i) => {
+  const on = page.slug === current;
+  const dim = current && !on;
+  return `<li style="display:flex;align-items:center;gap:14px;padding:${current ? '10px 14px' : '0'};border-radius:16px;background:${on ? '#efe8fb' : 'transparent'};color:${dim ? '#8b8496' : '#272331'}"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:${dim ? '#d9d2e6' : '#6341b5'};color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">${i + 1}</span><span>${escape(page.shortTitle)}</span></li>`;
+}).join('');
+const layerPanel = current => `<ol style="flex:none;width:400px;margin:0;padding:30px 28px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:${current ? 6 : 24}px;border-radius:28px;background:#fff;border:1px solid #e6e1ee;box-shadow:0 20px 50px rgba(60,40,110,.08);font-size:${current ? 22 : 25}px;font-weight:600;line-height:1.2">${layerList(current)}</ol>`;
+const playbookCard = (eyebrow, title, size, footer, current) => [1200, 630, `<div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;display:flex;gap:48px;${ground}">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+      ${brandRow}
+      <div><div style="font-family:${code};font-size:18px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#6341b5">${eyebrow}</div>
+      <div style="font-family:${heading};margin-top:18px;font-size:${size}px;font-weight:750;letter-spacing:-1.3px;line-height:1.06">${escape(title).replace(/-/g, '‑')}</div></div>
+      ${footer}
+    </div>
+    ${layerPanel(current)}
+  </div>`];
+pages['og/playbook/index.png'] = playbookCard(`Playbook · ${playbook.pages.length} layers · ${escape(playbook.dotnet)}`, playbook.title, 70,
+  `<div style="font-size:26px;line-height:1.35;color:#625b6e">Rules that AI coding agents read.<br>Guardrails that the build enforces.</div>`);
+playbook.pages.forEach((page, i) => {
+  pages[`og/playbook/${page.slug}.png`] = playbookCard(`AI Coding Playbook · Layer ${i + 1} of ${playbook.pages.length}`, page.title,
+    page.title.length > 48 ? 54 : 62, chipRow(page.about.slice(0, 3)), page.slug);
+});
 const only = process.env.ASSETS_ONLY;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 for (const [name, [width, height, body]] of Object.entries(pages)) {

@@ -117,6 +117,10 @@ for (const entry of [{ path: '/playbook/', type: 'CollectionPage', ...playbook }
   assert.equal(pageMeta.get('description'), entry.description);
   assert(entry.description.length <= 160, `Playbook description over 160 characters: ${entry.path}`);
   assert.equal(pageMeta.get('og:type'), 'article');
+  const imagePath = `og/playbook/${entry.slug ?? 'index'}.png`;
+  assert(existsSync(`out/${imagePath}`), `Playbook sharing image missing: run ASSETS_ONLY=og/ npm run assets`);
+  assert.equal(pageMeta.get('og:image'), new URL(imagePath, site.canonicalUrl).href);
+  assert.equal(pageMeta.get('twitter:image'), new URL(imagePath, site.canonicalUrl).href);
   assert.equal(pageMeta.get('article:modified_time'), entry.reviewed);
   assert(pageHtml.includes(`<link rel="canonical" href="${url}"/>`), `Playbook canonical missing: ${entry.path}`);
   assert(pageHtml.includes(`<time dateTime="${entry.reviewed}">${entry.reviewedLabel}</time>`) || pageHtml.includes(`<time datetime="${entry.reviewed}">${entry.reviewedLabel}</time>`), `Playbook review date not visible: ${entry.path}`);
