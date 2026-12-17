@@ -8,7 +8,7 @@ import { PlaybookRules } from '@/components/PlaybookRules';
 import { Block, inline } from '@/components/RichText';
 import { pageMetadata } from '@/lib/page-meta';
 import { playbookPageStructuredData, serializeJsonLd } from '@/lib/seo';
-import { playbook, playbookPages, playbookPageBySlug, ruleFile, sourceUrl, repositoryUrl, rulesSnapshot } from '@/lib/playbook';
+import { playbook, playbookPages, playbookPageBySlug, playbookPageImage, ruleFile, sourceUrl, repositoryUrl, rulesSnapshot } from '@/lib/playbook';
 import { formatDate } from '@/lib/content';
 import legal from '@/content/legal.json';
 
@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = playbookPageBySlug((await params).slug);
   if (!page) return {};
-  return pageMetadata(`/playbook/${page.slug}/`, page.seoTitle, page.description, { modified: page.reviewed });
+  return pageMetadata(`/playbook/${page.slug}/`, page.seoTitle, page.description, { modified: page.reviewed, image: playbookPageImage(page) });
 }
 
 export default async function PlaybookLayerPage({ params }: Props) {

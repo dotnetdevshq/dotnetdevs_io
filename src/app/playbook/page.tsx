@@ -5,11 +5,11 @@ import { SiteChrome } from '@/components/SiteChrome';
 import { ExternalLink } from '@/components/ExternalLink';
 import { pageMetadata } from '@/lib/page-meta';
 import { playbookHubStructuredData, serializeJsonLd } from '@/lib/seo';
-import { playbook, playbookPages, repositoryUrl } from '@/lib/playbook';
+import { playbook, playbookImage, playbookPages, repositoryUrl } from '@/lib/playbook';
 import { externalProps } from '@/lib/site';
 import legal from '@/content/legal.json';
 
-export const metadata: Metadata = pageMetadata('/playbook/', playbook.seoTitle, playbook.description, { modified: playbook.reviewed });
+export const metadata: Metadata = pageMetadata('/playbook/', playbook.seoTitle, playbook.description, { modified: playbook.reviewed, image: playbookImage });
 
 export default function PlaybookPage() {
   return <SiteChrome current="/playbook/">

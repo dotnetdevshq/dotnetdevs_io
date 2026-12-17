@@ -20,6 +20,10 @@ export const playbook = playbookData;
 export const playbookPages = playbookData.pages as unknown as PlaybookPage[];
 export const playbookPageBySlug = (slug: string) => playbookPages.find(page => page.slug === slug);
 
+// Sharing cards, rendered by scripts/render-brand-assets.mjs (ASSETS_ONLY=og/ npm run assets).
+export const playbookImage = { path: '/og/playbook/index.png', alt: `${playbookData.title}: rules and guardrails for AI-written .NET code` };
+export const playbookPageImage = (page: PlaybookPage) => ({ path: `/og/playbook/${page.slug}.png`, alt: `${page.title}: a chapter of ${playbookData.title}` });
+
 // The rule files are a snapshot of the playbook repository at one commit,
 // written by scripts/sync-playbook.mjs. The repository stays the source of truth.
 export const rulesSnapshot: { repository: string; commit: string; committed: string; files: Record<string, string> } = rulesData;
