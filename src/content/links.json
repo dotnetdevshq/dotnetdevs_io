@@ -1,5 +1,165 @@
 [
  {
+  "title": "What 70 agent runs showed about testing a C# API",
+  "url": "https://trailheadtechnology.com/preparing-your-c-repository-for-ai-assisted-development/",
+  "author": "Vladan Petrovic",
+  "issue": 40,
+  "topics": [
+   "ai",
+   "testing"
+  ],
+  "note": "In the first 60 runs, every agent tested the Order class and none sent an HTTP request to the cancellation endpoint, so a broken route could still pass. After Vladan added a WebApplicationFactory test project and made an HTTP test part of the definition of done, all 10 later runs tested the endpoint. Several changes went in at once, so it's not clear how much each one mattered."
+ },
+ {
+  "title": "How Milan Jovanović reviews work from parallel coding agents",
+  "url": "https://milanjovanovic.tech/blog/my-coding-workflow-with-ai-agents",
+  "author": "Milan Jovanović",
+  "issue": 40,
+  "topics": [
+   "ai",
+   "tooling"
+  ],
+  "note": "Each agent gets a task small enough for one pull request and its own Git worktree. Milan checks the returned PR against the spec or failing build log that started the job. One habit worth copying: look at changes to the tests themselves, because a green build can hide a test the agent chose to skip."
+ },
+ {
+  "title": "Build a task tracker that Claude Code can use through MCP",
+  "url": "https://antondevtips.com/blog/how-to-build-an-mcp-server-in-dotnet",
+  "author": "Anton Martyniuk",
+  "issue": 40,
+  "topics": [
+   "ai",
+   "aspnet-core"
+  ],
+  "note": "Anton exposes a task tracker as C# methods and calls the tools from MCP Inspector before connecting Claude Code. He runs the server locally over standard input and output, then hosts the same tools over Streamable HTTP in ASP.NET Core, so you can follow one update from a chat request to the code that changes it."
+ },
+ {
+  "title": "Which tenant can an MCP tool read?",
+  "url": "https://trailheadtechnology.com/securing-your-net-mcp-endpoints-with-entra-id/",
+  "author": "Jonathan Tower",
+  "issue": 40,
+  "topics": [
+   "ai",
+   "security"
+  ],
+  "note": "A tool call names the tenant whose to-do list it wants, and the server checks that name against the signed-in user's Entra group membership. Permission to clear a list is handled separately. That gives two concrete cases to test when the same data is reachable through both an API and an MCP server."
+ },
+ {
+  "title": "Route a support ticket with the experimental IDecisionClient",
+  "url": "https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/",
+  "author": "Luis Quintanilla",
+  "issue": 40,
+  "topics": [
+   "ai"
+  ],
+  "note": "A decision model picks from a fixed set of teams for a failed export with a deadline in an hour. In the example the local model gives technical support 94%. The experimental IDecisionClient exposes those scores, so the application can decide when a person should review the ticket."
+ },
+ {
+  "title": "Why did reading an integer as a double cost five times as much?",
+  "url": "https://www.giorgi.dev/dotnet/finding-hidden-performance-problems-in-dotnet/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 40,
+  "topics": [
+   "performance",
+   "data"
+  ],
+  "note": "In a DuckDB.NET benchmark, GetDouble took more than five times as long as GetInt64 on the same integer column. Allocation tracking found two boxes: the reader boxed the original int, and Convert.ChangeType boxed the resulting double. Giorgi shows how to find both call sites even after the JIT inlined the methods."
+ },
+ {
+  "title": "What Prepare() now does in DuckDB.NET 2.0",
+  "url": "https://www.giorgi.dev/database/duckdb-net-2-0/",
+  "author": "Giorgi Dalakishvili",
+  "issue": 40,
+  "topics": [
+   "data",
+   "releases"
+  ],
+  "note": "In 1.x, calling Prepare() did nothing. Version 2.0 keeps the prepared statement on the connection, and another command on that connection reuses it when the SQL text matches. A new Arrow appender takes record batches you already have and hands them straight to DuckDB."
+ },
+ {
+  "title": "Run one EF Core model against SQL Server and PostgreSQL",
+  "url": "https://dev.to/naheel0/one-dbcontext-two-databases-running-the-same-net-8-api-on-sql-server-and-postgresql-cla",
+  "author": "Naheel Muhammed",
+  "issue": 40,
+  "topics": [
+   "data"
+  ],
+  "note": "Naheel keeps one DbContext for a store API and gives each provider its own migration history. The money columns show what belongs in the shared model: HasPrecision(10, 2) maps to a suitable type on both engines, and the same checkout test checks the total on each one."
+ },
+ {
+  "title": "What should an API return while the first payment request is still running?",
+  "url": "https://dev.to/ak409/stop-double-charges-idempotency-keys-in-aspnet-core-in-5-lines-2feo",
+  "author": "AK",
+  "issue": 40,
+  "topics": [
+   "aspnet-core",
+   "architecture"
+  ],
+  "note": "The middleware returns 409 while the first request is running, replays the stored response for a matching retry, and returns 422 when the same key arrives with a different body. A crash after the payment provider accepts a charge still needs idempotency at the provider."
+ },
+ {
+  "title": "Why one replica still serves a feature you switched off",
+  "url": "https://dev.to/rana_usman_e7fc15b77fdd9d/diagnose-a-stale-azure-app-configuration-feature-flag-in-aspnet-core-4gp7",
+  "author": "Rana Usman",
+  "issue": 40,
+  "topics": [
+   "aspnet-core"
+  ],
+  "note": "A checkout flag is off in Azure App Configuration, but customers still see the new totals. Rana starts with the exact store, key and label each replica reads. A 30-second interval only makes a refresh eligible; a request triggers it and can still see the old value, so record which replica handled the next request."
+ },
+ {
+  "title": "Let Aspire 17 register the redirect URI for your app",
+  "url": "https://devblogs.microsoft.com/aspire/aspire-entra-id-integration/",
+  "author": "Eric Erhardt",
+  "issue": 40,
+  "topics": [
+   "aspire",
+   "security"
+  ],
+  "note": "A changed local port can break an otherwise healthy sign-in. Eric declares the Entra app registration in the AppHost, where the endpoint is already known, and Aspire registers a short-lived certificate for local development. The walkthrough follows the same app through a Microsoft Graph call and a deployment to Azure."
+ },
+ {
+  "title": "Test the NuGet package your Native AOT users actually install",
+  "url": "https://chris-ayers.com/posts/aot-ready-nuget-library/",
+  "author": "Chris Ayers",
+  "issue": 40,
+  "topics": [
+   "tooling",
+   "testing"
+  ],
+  "note": "Chris packs a small JSON Feed library, restores the .nupkg into a test app, publishes a native executable and runs it. That caught a packaging detail: .NET 8 consumers picked a .NET Standard asset without the warnings on a reflection-based overload. He shows which target to add so they see the warning."
+ },
+ {
+  "title": "Give a C# 15 collection expression a case-insensitive comparer",
+  "url": "https://dev.to/icebeam7/7-exciting-new-features-in-c-15-you-should-know-cah",
+  "author": "Luis Beltran",
+  "issue": 40,
+  "topics": [
+   "csharp"
+  ],
+  "note": "Luis passes StringComparer.OrdinalIgnoreCase into a HashSet collection expression with with(...). Add PROD-001 and prod-001 and the set keeps one code. It's the smallest of his seven C# 15 examples and easy to try the next time you build a lookup from external identifiers."
+ },
+ {
+  "title": "How much of a WPF data grid can move to the browser?",
+  "url": "https://opensilver.net/announcements/3-4/",
+  "author": "OpenSilver Team",
+  "issue": 40,
+  "topics": [
+   "clients",
+   "releases"
+  ],
+  "note": "For OpenSilver 3.4 the team ported TreeGrid, a 14,300-line WPF control, and reports changing 75 lines. The release adds 104 previously missing WPF APIs, including triggers and ListView, with side-by-side desktop and browser demos to compare if you maintain a XAML app."
+ },
+ {
+  "title": "A 3D studio planner built in a weekend with GitHub Copilot",
+  "url": "https://montemagno.com/building-a-3d-studio-planner-with-the-copilot-app/",
+  "author": "James Montemagno",
+  "issue": 40,
+  "topics": [
+   "ai"
+  ],
+  "note": "James wanted to see which part of a print would show behind him on video. The browser-based planner lets you drag a light or a print in the floor plan, then switch to a simulated camera to see what fits in the frame. A public demo has a fictional room to rearrange."
+ },
+ {
   "title": "Check both December patches for ASP.NET and IIS",
   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/",
   "author": "Jeremiah Jasmin and Microsoft Security Research",
