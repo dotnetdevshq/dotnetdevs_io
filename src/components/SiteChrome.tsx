@@ -24,7 +24,22 @@ export const legal = [
 type Section = (typeof navigation)[number]['href'] | '/sponsor/' | '/about/' | '/privacy/' | '/terms/' | 'home';
 
 function NavLinks({ current }: { current: Section }) {
-  return <>{navigation.map(item => <Link key={item.href} href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</Link>)}</>;
+  return <>
+    {navigation.map(item => <Link key={item.href} href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</Link>)}
+    <Link className="nav-sponsor" href="/sponsor/" aria-current={current === '/sponsor/' ? 'page' : undefined}>Sponsor</Link>
+  </>;
+}
+
+// Shown above the footer everywhere except the sponsor page itself and the legal pages.
+const withoutSponsorStrip: Section[] = ['/sponsor/', '/privacy/', '/terms/'];
+
+function SponsorStrip() {
+  return <aside className="container" aria-label="Sponsorship">
+    <div className="sponsor-strip">
+      <p><strong>Make something for .NET developers?</strong> Sponsor {site.newsletter.title} or a post on our LinkedIn page.</p>
+      <Link className="button button-small button-secondary" href="/sponsor/">See sponsor slots</Link>
+    </div>
+  </aside>;
 }
 
 export function SiteChrome({ current, children }: { current: Section; children: React.ReactNode }) {
@@ -53,6 +68,7 @@ export function SiteChrome({ current, children }: { current: Section; children: 
       </div>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
+    {!withoutSponsorStrip.includes(current) && <SponsorStrip />}
     <footer className="site-footer">
       <div className="container footer-grid">
         <div className="footer-brand">

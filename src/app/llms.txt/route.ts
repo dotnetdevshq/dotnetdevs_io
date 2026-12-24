@@ -25,7 +25,7 @@ export function GET() {
     ...playbookPages.map(layer => `- [${layer.title}](${page(`/playbook/${layer.slug}/`)}): ${layer.description}`),
     `- [Articles](${page('/articles/')}): Our own write-ups with checked licenses, versions and setup steps.`,
     ...articles.map(article => `- [${article.title}](${page(`/articles/${article.slug}/`)}): ${article.description}`),
-    `- [Sponsor](${page('/sponsor/')}): Audience figures and sponsorship options.`,
+    `- [Sponsor](${page('/sponsor/')}): Sponsor slots, typical reach, audience figures and how booking works.`,
     `- [About](${page('/about/')}): Who runs the site, how articles are chosen and credited, and how sponsored content is labeled.`,
     `- [Privacy and cookies](${page('/privacy/')}): What personal data the site uses and why.`,
     `- [Terms of use](${page('/terms/')}): Terms for using the site and its curated links.`,
