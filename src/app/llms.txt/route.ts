@@ -25,6 +25,7 @@ export function GET() {
     ...playbookPages.map(layer => `- [${layer.title}](${page(`/playbook/${layer.slug}/`)}): ${layer.description}`),
     `- [Articles](${page('/articles/')}): Our own write-ups with checked licenses, versions and setup steps.`,
     ...articles.map(article => `- [${article.title}](${page(`/articles/${article.slug}/`)}): ${article.description}`),
+    `- [Wrapped 2026](${page('/wrapped/2026/')}): The .NET year in review, with the most clicked articles, topics and authors of 2026.`,
     `- [Sponsor](${page('/sponsor/')}): Audience figures and sponsorship options.`,
     `- [About](${page('/about/')}): Who runs the site, how articles are chosen and credited, and how sponsored content is labeled.`,
     `- [Privacy and cookies](${page('/privacy/')}): What personal data the site uses and why.`,

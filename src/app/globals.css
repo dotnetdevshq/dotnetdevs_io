@@ -354,6 +354,10 @@ html { scroll-padding-top: 92px; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
 .stat-card { display: flex; flex-direction: column; gap: 2px; padding: 20px 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--card-border); }
 .stat-value { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.prose .wrapped-stats { padding: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.prose .wrapped-stats li { margin: 0; }
+.prose .wrapped-stats .stat-value { font-size: 1.75rem; }
+.prose .wrapped-stats .stat-label { font-size: 0.875rem; }
 .stat-label { font-size: 0.875rem; font-weight: 600; }
 .stat-detail { font-size: 0.75rem; color: var(--muted); }
 .fact-list { margin: 0; padding: 6px 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--card-border); }
