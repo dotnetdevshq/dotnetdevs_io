@@ -1,32 +1,86 @@
 {
-  "asOf": "2026-10-08",
-  "asOfLabel": "October 2026",
+  "asOf": "2026-12-24",
+  "asOfLabel": "December 2026",
   "audience": [
-    { "label": "LinkedIn page followers", "value": "141,445", "detail": "The .NET Developers page" },
-    { "label": "LinkedIn newsletter subscribers", "value": "75,186", "detail": "The .NET Insider on LinkedIn" },
-    { "label": "Facebook group members", "value": "31,993", "detail": ".NET developer community group" },
-    { "label": "Instagram followers", "value": "13,956", "detail": "Developer-focused visual posts" },
-    { "label": "Email subscribers", "value": "1,409", "detail": "The .NET Insider on Beehiiv" }
+    { "label": "LinkedIn page followers", "value": "150,791", "detail": "The .NET Developers page" },
+    { "label": "LinkedIn newsletter subscribers", "value": "81,018", "detail": "The .NET Insider on LinkedIn" },
+    { "label": "Instagram followers", "value": "13,903", "detail": "Visual posts for developers" },
+    { "label": "Email subscribers", "value": "1,549", "detail": "The .NET Insider by email" }
   ],
-  "engagement": [
-    { "label": "Email open rate", "value": "34.5%", "period": "Beehiiv, last 3 months" },
-    { "label": "Email click rate", "value": "8.3%", "period": "Beehiiv, last 3 months" },
-    { "label": "LinkedIn newsletter article views", "value": "236,300", "period": "Oct 2025 to Oct 2026" },
-    { "label": "New LinkedIn newsletter subscribers", "value": "14,939", "period": "Oct 2025 to Oct 2026" },
-    { "label": "New LinkedIn page followers", "value": "24,913", "period": "Oct 2025 to Oct 2026" }
+  "year": [
+    { "label": "LinkedIn page impressions", "value": "1,325,535", "detail": "All posts on the page" },
+    { "label": "Newsletter article views", "value": "418,074", "detail": "The .NET Insider on LinkedIn" },
+    { "label": "New LinkedIn page followers", "value": "29,256", "detail": "Before unfollows, which LinkedIn does not report" },
+    { "label": "New LinkedIn newsletter subscribers", "value": "18,202", "detail": "The .NET Insider on LinkedIn" },
+    { "label": "Email open rate", "value": "34.6%", "detail": "Across 25 issues" },
+    { "label": "Email clicks per open", "value": "10.1%", "detail": "3.5% of delivered emails" }
   ],
+  "yearLabel": "12 months to December 2026",
+  "slots": [
+    {
+      "id": "newsletter",
+      "title": "Newsletter sponsor",
+      "availability": "1 sponsor slot per issue",
+      "summary": "A labeled sponsor section in one issue of The .NET Insider, in both the email and LinkedIn editions.",
+      "includes": ["Headline, short copy and one link", "Email and LinkedIn editions of the same issue", "Copy written with you or supplied by you"],
+      "reach": [
+        { "label": "LinkedIn edition", "value": "7,800 impressions" },
+        { "label": "Email edition", "value": "505 unique opens" }
+      ],
+      "action": "Ask about an issue",
+      "subject": "Newsletter sponsorship"
+    },
+    {
+      "id": "partner",
+      "title": "Monthly partner",
+      "availability": "Booked by the month",
+      "summary": "A steady presence for one product across the newsletter and social channels, planned together at the start of the month.",
+      "includes": ["1 newsletter sponsor slot", "2 LinkedIn page posts", "Both posts adapted for our other social channels", "Results report at the end of the month"],
+      "reach": [
+        { "label": "Newsletter", "value": "1 issue, both editions" },
+        { "label": "LinkedIn page", "value": "2 posts" }
+      ],
+      "action": "Ask about a month",
+      "subject": "Monthly partnership",
+      "featured": true
+    },
+    {
+      "id": "linkedin",
+      "title": "LinkedIn page post",
+      "availability": "1 sponsored post per week",
+      "summary": "A post about your product on the .NET Developers page, written for working developers and labeled as sponsored.",
+      "includes": ["Image, document or text format", "Copy and visual reviewed with you first", "One link to your page"],
+      "reach": [
+        { "label": "Typical post", "value": "9,900 impressions" },
+        { "label": "Middle half of posts", "value": "6,000 to 17,500" }
+      ],
+      "action": "Ask about a post",
+      "subject": "LinkedIn page post"
+    }
+  ],
+  "reachNote": "Typical figures are medians for October 1 to December 14, 2026: 10 newsletter issues and 15 original LinkedIn page posts. Reach varies from one issue or post to the next, so treat them as a guide and not a guarantee.",
+  "addOn": "Any LinkedIn post can also be adapted for Instagram, Facebook, X, Threads and TikTok. These channels are much smaller, so we treat them as extra exposure and not as the reason to book.",
   "demographics": [
-    { "label": "Top job titles", "value": "Software Engineer 32%, Dotnet Developer 6%, Full Stack Engineer 5%" },
-    { "label": "Top industries", "value": "Software Development 38%, IT Services and Consulting 31%" },
-    { "label": "Seniority", "value": "Entry 45%, Senior 31%" }
+    { "label": "Job function", "value": "Engineering 58%, Information Technology 8%" },
+    { "label": "Seniority", "value": "Entry 44%, Senior 31%, Manager and above 6%" },
+    { "label": "Industry", "value": "IT Services and Consulting 26%, Software Development 21%" },
+    { "label": "Company size", "value": "10,001+ employees 18%, 1,001 to 10,000 employees 15%, 51 to 1,000 employees 26%" },
+    { "label": "Top cities", "value": "Bengaluru, Hyderabad, Chennai, Pune and Cairo" }
   ],
-  "demographicsSource": "LinkedIn newsletter subscriber demographics, Oct 2025 to Oct 2026",
-  "offerings": [
-    { "title": "Newsletter sponsorship", "description": "A clearly labelled sponsor section in one issue of The .NET Insider, published to both the email and LinkedIn editions." },
-    { "title": "LinkedIn page posts", "description": "Sponsored posts on the .NET Developers LinkedIn page, written for a developer audience and reviewed with you before publishing." },
-    { "title": "Cross-channel distribution", "description": "Adapted versions of a sponsored post across our other channels, such as the Facebook group, Instagram and Threads." }
+  "demographicsSource": "LinkedIn page followers, December 2026",
+  "steps": [
+    { "title": "Tell us what you want to promote", "description": "Send the product, a link and the dates you have in mind. We reply with open slots and rates." },
+    { "title": "Agree on the copy", "description": "Send your own copy or a short brief and we draft it. Nothing is published until you approve it." },
+    { "title": "We publish and label it", "description": "The placement runs on the agreed date and is clearly marked as sponsored." },
+    { "title": "You get the results", "description": "We send the impressions, opens and clicks that each platform reports for your placement." }
+  ],
+  "standards": [
+    "Products and services should be useful to people who build with C# and .NET.",
+    "Claims need a source we can check, such as documentation, release notes or a public benchmark.",
+    "Sponsors do not influence which articles we feature, and placements are not added to the article library.",
+    "We may edit copy for clarity and accuracy, and we can decline a placement that does not fit."
   ],
   "notes": [
-    "Channel audiences overlap, so these totals should not be added together."
+    "Figures come from each platform's own dashboard. Channel audiences overlap, so these totals should not be added together."
   ]
 }
