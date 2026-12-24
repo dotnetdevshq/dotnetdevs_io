@@ -37,7 +37,7 @@ export function buildOutput({ runtime, habits: picked }: Answers): Message[] {
   if (has('unions')) out.push({ level: 'info', text: 'Milan Jovanović compared them with the Result pattern.', action: { label: 'Read the comparison', href: 'https://milanjovanovic.tech/blog/csharp-union-types-vs-result-pattern' } });
   if (has('guards')) out.push({ level: 'info', text: 'You are in good company. An article on guard clauses made our readers’ top five.', action: { label: 'Read it', href: 'https://www.nikolatech.net/blogs/guard-clauses-in-dotnet' } });
   if (has('friday')) out.push({ level: 'warning', text: 'We hope the weekend was quiet.' });
-  if (!out.length) out.push({ level: 'info', text: 'Build succeeded. Step back and pick a few things to fill in your card.' });
+  if (!out.length) out.push({ level: 'info', text: 'Build succeeded. Scroll back up and pick a few things to fill in your card.' });
   return out;
 }
 

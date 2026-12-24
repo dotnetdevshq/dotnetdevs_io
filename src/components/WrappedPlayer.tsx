@@ -2,14 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
+import { LogoMark } from '@/components/LogoMark';
 import { externalProps, site } from '@/lib/site';
 import type { Block, Favorite, IssueInfo, MonthEvent, Part, Statement } from '@/lib/wrapped-2026';
 import { columnGrid, floor, mark, pack, tileGrid, year, type Spot, type Stage } from '@/lib/wrapped-layout';
 import { buildOutput, cardHeight, cardWidth, drawCard, habits, recordCode, runtimes, type Answers } from '@/lib/wrapped-card';
 import css from './WrappedPlayer.module.css';
 
-// Steps 3, 6 and 9 are breakpoints: the program waits for the reader, who can also just step over them.
-const LAST = 11;
+// Scrolling runs the program. Each step owns a stretch of the page, measured in "scroll lengths", and the
+// player stays pinned while the page moves under it. Steps 3, 6 and 9 are breakpoints with a longer stretch;
+// step 5 is long because it walks through the months.
+const lengths = [0.8, 1, 1, 1.3, 1, 3.3, 1.3, 1, 1, 1.6, 1.4, 0.6];
+const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
+const total = starts[starts.length - 1] + lengths[lengths.length - 1];
+const LAST = lengths.length - 1;
+const MONTHS = 5;
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const topicChoices = ['tooling', 'releases', 'ai', 'csharp'];
 const favoriteChoices = [2, 4, 1, 0, 3]; // Shown out of rank order, so the list does not give the answer away.
@@ -33,22 +41,64 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
   const [topicGuess, setTopicGuess] = useState<string | null>(null);
   const [favoriteGuess, setFavoriteGuess] = useState<number | null>(null);
   const [topic, setTopic] = useState(topics[0].key);
-  const [month, setMonth] = useState(events[0].month);
+  const [monthIndex, setMonthIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({ runtime: null, habits: [] });
   const [hovered, setHovered] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const player = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
+  const pinnedRef = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLCanvasElement>(null);
-  const moved = useRef(false);
+  const monthChips = useRef<HTMLDivElement>(null);
+  const month = events[monthIndex].month;
 
-  const go = useCallback((next: number) => {
-    moved.current = true;
-    setHovered(null); setPinned(null); setCopied(false);
-    setStep(Math.max(0, Math.min(LAST, next)));
+  // Pixels per scroll length, and the page position where the player pins to the top.
+  const track = useCallback(() => {
+    const outer = player.current!, inner = pinnedRef.current!;
+    return { top: outer.getBoundingClientRect().top + scrollY, unit: (outer.offsetHeight - inner.offsetHeight) / total };
   }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, unit } = track();
+      const at = Math.max(0, Math.min(total - 0.001, (scrollY - top) / unit));
+      let next = LAST;
+      while (at < starts[next]) next--;
+      setStep(next);
+      if (next === MONTHS) setMonthIndex(Math.floor(((at - starts[MONTHS]) / lengths[MONTHS]) * events.length));
+      if (bar.current) bar.current.style.transform = `scaleX(${at / total})`;
+    };
+    const onScroll = () => { frame ||= requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
+  }, [track, events.length]);
+
+  useEffect(() => { setHovered(null); setPinned(null); setCopied(false); }, [step, monthIndex, topic]);
+
+  // On a phone the months are a sideways strip: keep the current one in view without moving the page.
+  useEffect(() => {
+    const strip = monthChips.current, chip = strip?.children[monthIndex] as HTMLElement | undefined;
+    if (strip && chip) strip.scrollLeft = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
+  }, [step, monthIndex]);
+
+  // Scrolls to a step (and a month within it). Only a move to a neighbour is animated.
+  const go = useCallback((next: number, nextMonth = 0) => {
+    const target = Math.max(0, Math.min(LAST, next));
+    const { top, unit } = track();
+    const inside = target === 0 ? 0 : target === MONTHS ? ((nextMonth + 0.5) / events.length) * lengths[MONTHS] : lengths[target] * 0.4;
+    const near = Math.abs(target - step) <= 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: top + (starts[target] + inside) * unit, behavior: near ? 'smooth' : 'instant' as ScrollBehavior });
+  }, [step, track, events.length]);
+  const move = useCallback((by: 1 | -1) => {
+    if (step === MONTHS && events[monthIndex + by]) go(MONTHS, monthIndex + by);
+    else go(step + by, by === -1 && step - 1 === MONTHS ? events.length - 1 : 0);
+  }, [go, step, monthIndex, events]);
 
   useEffect(() => {
     const element = stageRef.current;
@@ -58,21 +108,18 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
     return () => observer.disconnect();
   }, []);
 
-  // Moving focus to the new heading lets a screen reader announce each step.
-  useEffect(() => { if (moved.current) title.current?.focus({ preventScroll: true }); }, [step]);
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const box = player.current?.getBoundingClientRect();
-      if (!box || box.bottom < innerHeight * 0.4 || box.top > innerHeight * 0.6 || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (event.key === 'F10' && !event.shiftKey) { event.preventDefault(); go(step + 1); }
+      if (!box || box.bottom < innerHeight * 0.6 || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === 'F10' && !event.shiftKey) { event.preventDefault(); move(1); }
       else if (event.shiftKey || (event.target as HTMLElement).closest?.('input, textarea, select, pre')) return;
-      else if (event.key === 'ArrowRight') go(step + 1);
-      else if (event.key === 'ArrowLeft') go(step - 1);
+      else if (event.key === 'ArrowRight') move(1);
+      else if (event.key === 'ArrowLeft') move(-1);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [step, go]);
+  }, [move]);
 
   const counts = useMemo(() => issues.map(issue => blocks.filter(block => block.issue === issue.number).length), [blocks, issues]);
   const place = useMemo(() => {
@@ -144,8 +191,8 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
 
   const asked = topicGuess !== null || favoriteGuess !== null;
   const right = Number(topicGuess === topics[0].key) + Number(favoriteGuess === 0);
-  const total = Number(topicGuess !== null) + Number(favoriteGuess !== null);
-  const code = useMemo(() => recordCode(answers, asked ? `${right} of ${total}` : null), [answers, asked, right, total]);
+  const guesses = Number(topicGuess !== null) + Number(favoriteGuess !== null);
+  const code = useMemo(() => recordCode(answers, asked ? `${right} of ${guesses}` : null), [answers, asked, right, guesses]);
 
   useEffect(() => {
     if (step !== 10) return;
@@ -163,14 +210,14 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
   const copy = () => navigator.clipboard.writeText(`My year in .NET:\n\n${code.join('\n')}\n\nMake yours: ${site.canonicalUrl.replace(/\/$/, '')}/wrapped/2026/`).then(() => setCopied(true), () => setCopied(false));
 
   const activeTopic = topics.find(item => item.key === topic)!;
-  const event = events.find(item => item.month === month)!;
+  const event = events[monthIndex];
   const top = topics[0];
 
   const scenes: { title: React.ReactNode; text: React.ReactNode }[] = [
-    { title: 'Step through 2026', text: 'Our year in .NET, as a small C# program. Run it one line at a time. It stops twice so you can guess, and once to ask about your own year.' },
+    { title: 'Step through 2026', text: 'Our year in .NET, as a small C# program. Scroll to run it, line by line. It stops twice so you can guess, and once to ask about your own year.' },
     { title: `${issues.length} issues`, text: `From Issue ${issues[0].number} on ${issues[0].date} to Issue ${issues[issues.length - 1].number} on ${issues[issues.length - 1].date}. Each tile is one email. Open any of them.` },
     { title: `${blocks.length} links inside them`, text: `One block is one article or release, from ${siteCount} different sites. Point at a block, or tap it, to see what it was.` },
-    { title: 'What filled the most blocks?', text: 'Breakpoint hit. Take a guess, or step over it.' },
+    { title: 'What filled the most blocks?', text: 'Breakpoint hit. Take a guess, or keep scrolling.' },
     { title: topic === top.key ? <>{top.label}: {top.count} links</> : <>{activeTopic.label}: {activeTopic.count} links</>,
       text: topic !== top.key ? 'A link can belong to more than one topic.' : `${topicGuess === null ? '' : topicGuess === top.key ? 'You guessed it. ' : `Not ${topics.find(item => item.key === topicGuess)?.label} this time. `}Almost one link in three. Pick another topic to move the blocks.` },
     { title: event.headline, text: <Parts parts={event.parts} /> },
@@ -192,13 +239,14 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
     { name: 'you', value: answers.runtime || answers.habits.length ? `{ Runtime = ${answers.runtime ? `"${answers.runtime}"` : 'null'}, … }` : 'null', at: 9 },
   ];
   const currentStatement = [...statements].reverse().find(statement => statement.step <= step);
-  const nextLabel = step === 0 ? 'Start debugging' : step === LAST ? 'Restart' : step === 3 || step === 6 ? 'Skip the guess' : step === 9 ? 'Build my card' : 'Step over';
   const columns = stage && (step === 2 || step === 5) ? columnGrid(counts, stage) : null;
   const tiles = stage && step === 1 ? tileGrid(issues.length, stage) : null;
   let lineNumber = 0;
 
-  return <section ref={player} className={css.player} aria-label="Wrapped 2026, interactive">
+  return <section ref={player} className={css.track} style={{ height: `calc(${total} * 85vh + 100svh)` }} aria-label="Wrapped 2026, interactive">
+   <div ref={pinnedRef} className={css.player}>
     <div className={css.code}>
+      <Link href="/" className={css.brand} aria-label={`${site.brand} home`}><LogoMark size={32} /><span>{site.brand}</span></Link>
       <p className={css.pane}>Wrapped.cs</p>
       <ol className={css.lines}>
         {statements.map(statement => {
@@ -220,15 +268,15 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
     </div>
 
     <div className={css.scene} data-step={step}>
-      <header className={css.header}>
+      <header className={css.header} aria-live="polite">
         {step === 0
-          ? <h1 id="page-title" ref={title} tabIndex={-1}>{scenes[0].title}</h1>
-          : <h2 ref={title} tabIndex={-1}>{scenes[step].title}</h2>}
+          ? <h1 id="page-title">{scenes[0].title}</h1>
+          : <h2>{scenes[step].title}</h2>}
         <p>{scenes[step].text}</p>
       </header>
 
-      {step === 4 && <div className={css.chips} role="group" aria-label="Topic">{topics.map(item => <button key={item.key} type="button" aria-pressed={item.key === topic} onClick={() => { setPinned(null); setTopic(item.key); }}>{item.label}</button>)}</div>}
-      {step === 5 && <div className={css.chips} role="group" aria-label="Month">{events.map(item => <button key={item.month} type="button" aria-pressed={item.month === month} onClick={() => { setPinned(null); setMonth(item.month); }}>{item.name}</button>)}</div>}
+      {step === 4 && <div className={css.chips} role="group" aria-label="Topic">{topics.map(item => <button key={item.key} type="button" aria-pressed={item.key === topic} onClick={() => setTopic(item.key)}>{item.label}</button>)}</div>}
+      {step === 5 && <div ref={monthChips} className={css.chips} role="group" aria-label="Month">{events.map((item, i) => <button key={item.month} type="button" aria-pressed={i === monthIndex} onClick={() => go(MONTHS, i)}>{item.name}</button>)}</div>}
 
       <div ref={stageRef} className={css.stage}>
         {spots && <div className={css.blocks} aria-hidden="true" data-explore={exploring}
@@ -268,16 +316,13 @@ export function WrappedPlayer({ blocks, issues, topics, people, events, favorite
         </div>}
       </div>
 
+      {step === 0 && <p className={css.hint}><ChevronDown size={22} aria-hidden="true" />Scroll to start</p>}
       {exploring && step !== 7 && <p className={css.detail} aria-hidden={!detail}>{detail
         ? <><SmartLink href={detail.url}>{detail.title}</SmartLink> <span>{detail.by}, Issue {detail.issue}</span></>
         : step === LAST ? <><SmartLink href={site.newsletter.subscribeUrl}>Subscribe to {site.newsletter.title}</SmartLink> <SmartLink href="/links/">Search all the links</SmartLink></> : <span>Point at a block, or tap it, to see the article.</span>}</p>}
     </div>
 
-    <div className={css.toolbar}>
-      <button type="button" className={css.back} onClick={() => go(step - 1)} disabled={step === 0}>Step back</button>
-      <progress value={step} max={LAST} aria-label="Progress" />
-      <span className={css.keys} aria-hidden="true">F10 or arrow keys</span>
-      <button type="button" className={css.next} onClick={() => { if (step === LAST) { setTopicGuess(null); setFavoriteGuess(null); setTopic(top.key); setMonth(events[0].month); go(0); } else go(step + 1); }}>{nextLabel}</button>
-    </div>
+    <div ref={bar} className={css.progress} aria-hidden="true" />
+   </div>
   </section>;
 }
