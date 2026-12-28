@@ -80,6 +80,7 @@ h1, h2, .guide-card-title, .stat-number, .stat-value { font-family: var(--headin
 .button-secondary:hover { background: var(--tint); color: var(--ink); }
 .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .page-intro .button { margin-top: 24px; }
+.page-intro .button-row .button { margin-top: 0; }
 
 /* Header */
 /* Fixed on scroll with a liquid-glass surface: content blurs and tints through it.
@@ -366,12 +367,45 @@ html { scroll-padding-top: 92px; }
 .offer-card h3 { margin: 0 0 8px; font-size: 1rem; }
 .offer-card p { margin: 0; font-size: 0.875rem; line-height: 1.65; color: var(--muted); }
 
+/* Three slots side by side; the partner slot sits in the middle with a violet edge. */
+.slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
+.slot-card { display: flex; flex-direction: column; padding: 26px 24px 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--card-border); }
+.slot-featured { border: 2px solid var(--violet); }
+.slot-card .kicker { margin: 0 0 10px; letter-spacing: 0.4px; text-transform: none; }
+.slot-card h3 { margin: 0; font-family: var(--heading); font-size: 1.375rem; letter-spacing: -0.3px; line-height: 1.25; }
+.slot-summary { margin: 10px 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--muted); }
+.slot-includes { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 8px; font-size: 0.9375rem; line-height: 1.5; }
+.slot-includes li { display: flex; gap: 10px; align-items: flex-start; }
+.slot-includes svg { margin-top: 3px; color: var(--violet); }
+.slot-reach { margin: auto 0 20px; border-top: 1px solid var(--line); }
+.slot-reach div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.slot-reach dt { color: var(--muted); }
+.slot-reach dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+#slots .page-note { max-width: 760px; margin-top: 16px; }
+#slots .page-note + .page-note { margin-top: 8px; }
+.stat-grid-year { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.sponsor-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.sponsor-steps .step-number { margin-bottom: 14px; }
+.sponsor-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 48px; padding: 32px; border-radius: 24px; background: var(--tint); border: 1px solid var(--tint-border); }
+.sponsor-cta h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.4px; }
+.sponsor-cta p { margin: 6px 0 0; color: var(--muted); }
+/* Site-wide pointer to the sponsor page, above the footer. */
+.sponsor-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 8px 0 32px; padding: 18px 22px; border-radius: 18px; background: var(--tint); border: 1px solid var(--tint-border); }
+.sponsor-strip p { margin: 0; flex: 1 1 320px; font-size: 0.9375rem; color: var(--muted); }
+.sponsor-strip strong { color: var(--ink); }
+@media (max-width: 960px) { .slot-grid { grid-template-columns: minmax(0, 1fr); } }
+
 /* Misc */
 .preview-notice { padding: 14px 18px; margin: 16px auto 0; width: min(100% - 48px, 1120px); background: #fff4d9; border: 1px solid #dcc793; border-radius: 10px; color: #675321; font-size: 0.75rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .not-found { max-width: 700px; padding: 100px 24px; margin: auto; }
 .not-found a { display: inline-block; padding-block: 12px; text-decoration: underline; }
 
 /* Phones */
+/* Six header links need tighter spacing just above the phone menu breakpoint. */
+@media (min-width: 861px) and (max-width: 980px) {
+  .site-nav { gap: 0; }
+  .site-nav a { padding: 0 8px; font-size: 0.875rem; }
+}
 @media (max-width: 860px) {
   .site-nav { display: none; }
   .mobile-menu { display: block; }
@@ -407,6 +441,10 @@ html { scroll-padding-top: 92px; }
   .row-card { padding: 14px 16px; }
   .issue-card { grid-template-columns: minmax(0, 1fr); padding: 16px 44px 16px 18px; }
   .fact-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { padding: 16px; }
+  .stat-value { font-size: 1.5rem; }
+  .sponsor-cta { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 .menu-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 8px 6px 2px 14px; border-top: 1px solid var(--line); font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
