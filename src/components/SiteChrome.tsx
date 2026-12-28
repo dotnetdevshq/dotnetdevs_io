@@ -42,11 +42,12 @@ function SponsorStrip() {
   </aside>;
 }
 
-export function SiteChrome({ current, children }: { current: Section; children: React.ReactNode }) {
+// `immersive` leaves out the header, for a page that fills the screen and brings its own way home.
+export function SiteChrome({ current, immersive = false, children }: { current: Section; immersive?: boolean; children: React.ReactNode }) {
   return <div className="site">
     <a className="skip-link" href="#main">Skip to content</a>
     {isDesignPreview && <aside className="preview-notice"><strong>Local design preview</strong><span>Unconfigured channels are non-clickable samples. They are omitted from the production build.</span></aside>}
-    <header className="site-header">
+    {!immersive && <header className="site-header">
       <div className="container header-row">
         <Link href="/" className="wordmark" aria-label={`${site.brand} home`}>
           <LogoMark size={40} />
@@ -66,7 +67,7 @@ export function SiteChrome({ current, children }: { current: Section; children: 
           </details>
         </div>
       </div>
-    </header>
+    </header>}
     <main id="main" tabIndex={-1}>{children}</main>
     {!withoutSponsorStrip.includes(current) && <SponsorStrip />}
     <footer className="site-footer">

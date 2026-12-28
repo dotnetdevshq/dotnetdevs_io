@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiteChrome } from '@/components/SiteChrome';
 import { site, externalProps } from '@/lib/site';
@@ -21,7 +22,7 @@ export default function NewsletterPage() {
       <a className="button" href={site.newsletter.subscribeUrl} {...externalProps(site.newsletter.subscribeUrl)}>Subscribe free<ArrowRight size={18} aria-hidden="true" /></a>
     </section>
     {years.map(year => <section key={year} className="content-section" aria-labelledby={`year-${year}`}>
-      <div className="section-heading"><h2 id={`year-${year}`}>{year}</h2></div>
+      <div className="section-heading"><h2 id={`year-${year}`}>{year}</h2>{year === '2026' && <Link href="/wrapped/2026/">Read Wrapped 2026</Link>}</div>
       <ul className="issue-list">
         {issues.filter(issue => issue.date.startsWith(year)).map(issue => <li key={issue.number}>
           <a className="issue-card" href={issueUrl(issue)} {...externalProps(issueUrl(issue))}>
