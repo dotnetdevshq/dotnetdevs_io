@@ -146,6 +146,8 @@ const authorById = (id: string, where: string): Author => {
 };
 export const articleAuthor = (article: Article): Author => authorById(article.author, `article ${article.slug}`);
 export const writtenGuideAuthor = (guide: WrittenGuide): Author => authorById(guide.author, `written guide ${guide.slug}`);
+// Wrapped is our own yearly review.
+export const wrappedAuthor: Author = authorById('levan-jintcharadze', 'Wrapped');
 export const articleBySlug = (slug: string) => articles.find(article => article.slug === slug);
 export const itemAnchor = (item: ArticleItem) => item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Rendered by scripts/render-brand-assets.mjs; one 1200 × 630 card per article.

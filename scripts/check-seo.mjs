@@ -184,6 +184,27 @@ for (const guide of JSON.parse(readFileSync('src/content/written-guides.json', '
   }
 }
 
+// Wrapped: own sharing image, article metadata, and an Article graph with the most clicked list.
+{
+  const url = new URL('/wrapped/2026/', site.canonicalUrl).href;
+  const imageUrl = new URL('/og/wrapped/2026.png', site.canonicalUrl).href;
+  assert(existsSync('out/og/wrapped/2026.png'), 'Wrapped sharing image missing: run ASSETS_ONLY=og/ npm run assets');
+  const wrappedHtml = readFileSync('out/wrapped/2026/index.html', 'utf8');
+  const wrappedMeta = new Map([...wrappedHtml.matchAll(/<meta\s+[^>]*>/g)].map(([tag]) => [tag.match(/(?:name|property)="([^"]+)"/)?.[1], decode(tag.match(/content="([^"]*)"/)?.[1] ?? '')]));
+  assert.equal(wrappedMeta.get('og:image'), imageUrl);
+  assert.equal(wrappedMeta.get('twitter:image'), imageUrl);
+  assert.equal(wrappedMeta.get('og:type'), 'article');
+  assert(wrappedMeta.get('description').length <= 160, 'Wrapped description over 160 characters');
+  assert(wrappedHtml.includes(`<link rel="canonical" href="${url}"/>`), 'Wrapped canonical missing');
+  const [wrappedSchema, ...extra] = [...wrappedHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  assert(wrappedSchema && !extra.length, 'Exactly one JSON-LD graph on Wrapped');
+  const wrapped = wrappedSchema['@graph'].find(n => n['@type'] === 'Article');
+  assert.equal(wrapped.url, url);
+  assert.equal(wrapped.image.url, imageUrl);
+  assert.equal(wrapped.publisher['@id'], org['@id']);
+  assert.equal(wrappedSchema['@graph'].find(n => n['@type'] === 'ItemList').itemListElement.length, 5);
+}
+
 // Articles: own sharing image, article metadata, and an Article graph whose ItemList matches the picks on the page.
 for (const article of JSON.parse(readFileSync('src/content/articles.json', 'utf8'))) {
   const url = new URL(`/articles/${article.slug}/`, site.canonicalUrl).href;

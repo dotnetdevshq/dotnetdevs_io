@@ -3,17 +3,24 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SiteChrome } from '@/components/SiteChrome';
 import { Parts, SmartLink, WrappedPlayer } from '@/components/WrappedPlayer';
+import { wrappedAuthor } from '@/lib/content';
 import { pageMetadata } from '@/lib/page-meta';
+import { serializeJsonLd, wrappedStructuredData } from '@/lib/seo';
 import { site, externalProps } from '@/lib/site';
 import { blocks, events, favorites, microsoftCount, people, siteCount, statements, topicCounts, wrappedIssues } from '@/lib/wrapped-2026';
 
-const title = 'Wrapped 2026: step through the year in .NET';
-const description = `Our year in .NET as a small C# program you run one line at a time: ${wrappedIssues.length} newsletter issues, ${blocks.length} links, two guesses and a card for your own 2026.`;
+const path = '/wrapped/2026/';
+const title = 'Wrapped 2026: the .NET year in review';
+const description = `Scroll through the .NET year in review as a C# program: ${blocks.length} links from ${wrappedIssues.length} issues, the most clicked articles, and a card for your own 2026.`;
+const published = '2026-12-28', modified = '2026-12-28';
+const image = { path: '/og/wrapped/2026.png', alt: `${site.newsletter.title} Wrapped 2026, with the year drawn in small violet blocks above a line of C#: return new Wrapped(links, people, card);` };
+const topics = ['.NET', '.NET 11', 'C#', 'AI agents', 'Model Context Protocol'];
 
-export const metadata: Metadata = pageMetadata('/wrapped/2026/', title, description, { published: '2026-12-28', modified: '2026-12-28' });
+export const metadata: Metadata = pageMetadata(path, title, description, { image, published, modified, authors: [wrappedAuthor.url], tags: topics });
 
 export default function Wrapped2026Page() {
   return <SiteChrome current="/newsletter/" immersive>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(wrappedStructuredData({ path, title, description, published, modified, image, topics, author: wrappedAuthor, favorites })) }} />
     <WrappedPlayer blocks={blocks} issues={wrappedIssues} topics={topicCounts} people={people} events={events} favorites={favorites} statements={statements} siteCount={siteCount} microsoftCount={microsoftCount} />
     {/* Only for browsers without JavaScript, where the player cannot run. */}
     <noscript><div className="container page">

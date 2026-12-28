@@ -207,6 +207,42 @@ export function articleStructuredData(article: Article) {
   };
 }
 
+// Wrapped: our own yearly review, whose main entity is the ranked list of the articles readers clicked most.
+export function wrappedStructuredData(page: { path: string; title: string; description: string; published: string; modified: string; image: { path: string; alt: string }; topics: string[]; author: Author; favorites: { title: string; url: string; author: string }[] }) {
+  const url = new URL(page.path, site.canonicalUrl).href;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', '@id': `${url}#article`,
+        headline: page.title, url, mainEntityOfPage: url,
+        description: page.description, inLanguage: 'en', isAccessibleForFree: true,
+        datePublished: page.published, dateModified: page.modified,
+        author: personNode(page.author), publisher: { '@id': id('organization') },
+        isPartOf: { '@id': id('website') }, breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@id': `${url}#most-clicked` },
+        image: { '@type': 'ImageObject', url: new URL(page.image.path, site.canonicalUrl).href, width: 1200, height: 630, caption: page.image.alt },
+        about: page.topics.map(name => ({ '@type': 'Thing', name })), keywords: page.topics.join(', '),
+      },
+      {
+        '@type': 'ItemList', '@id': `${url}#most-clicked`, name: 'The articles readers clicked most in 2026',
+        itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: page.favorites.length,
+        itemListElement: page.favorites.map((item, i) => ({
+          '@type': 'ListItem', position: i + 1,
+          item: { '@type': 'Article', name: item.title, url: new URL(item.url, site.canonicalUrl).href, author: { '@type': 'Person', name: item.author } },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: site.name, item: site.canonicalUrl },
+          { '@type': 'ListItem', position: 2, name: 'Newsletter', item: new URL('/newsletter/', site.canonicalUrl).href },
+          { '@type': 'ListItem', position: 3, name: page.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 // A written guide is an original how-to: an Article with its author from authors.json,
 // published and modified dates, and the sources it cites. It refers back to the homepage graph by @id.
 export function writtenGuideStructuredData(guide: WrittenGuide) {

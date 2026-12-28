@@ -111,6 +111,21 @@ playbook.pages.forEach((page, i) => {
   pages[`og/playbook/${page.slug}.png`] = playbookCard(`AI Coding Playbook · Layer ${i + 1} of ${playbook.pages.length}`, page.title,
     page.title.length > 48 ? 54 : 62, chipRow(page.about.slice(0, 3)), page.slug);
 });
+// Wrapped: the year in blocks above the program's last line, in the colours of the page.
+const wrappedDigits = {
+  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  '0': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  '6': ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
+};
+const wrappedCell = 22.6;
+const wrappedYear = [...'2026'].flatMap((digit, d) => wrappedDigits[digit].flatMap((row, y) => [...row].flatMap((bit, x) => bit === '0' ? [] :
+  [[0, 0], [1, 0], [0, 1], [1, 1]].map(([sx, sy]) => `<rect x="${((d * 6 + x) * 2 + sx) * wrappedCell}" y="${(y * 2 + sy) * wrappedCell}" width="${wrappedCell * 0.86}" height="${wrappedCell * 0.86}" rx="4.5"/>`)))).join('');
+pages['og/wrapped/2026.png'] = [1200, 630, `<div style="position:relative;width:1200px;height:630px;box-sizing:border-box;padding:44px 80px 0;font-family:${font};color:#fff;background:#1d0c47">
+    <div style="display:flex;align-items:center;gap:14px"><img src="${markUri}" width="48" height="48"><span style="font-family:${heading};font-size:27px;font-weight:700;letter-spacing:-0.3px">${site.brand}</span></div>
+    <div style="font-family:${heading};margin:12px 0 0 -3px;font-size:88px;font-weight:800;letter-spacing:-3.2px;line-height:1.1;white-space:nowrap">${escape(site.newsletter.title)} Wrapped</div>
+    <svg style="display:block;margin-top:14px" width="${46 * wrappedCell}" height="${14 * wrappedCell}" fill="#c7adf7">${wrappedYear}</svg>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:70px;padding-left:80px;display:flex;align-items:center;gap:18px;background:#ffd34d;color:#1d0c47;font-family:${code};font-size:29px;font-weight:500"><span style="border:13px solid transparent;border-left:21px solid #1d0c47;border-right:0"></span><span><b style="color:#5a2ca0;font-weight:600">return new</b> Wrapped(links, people, card);</span></div>
+  </div>`];
 const only = process.env.ASSETS_ONLY;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 for (const [name, [width, height, body]] of Object.entries(pages)) {
